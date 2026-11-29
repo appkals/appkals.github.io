@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>kals</title>
 <style>
 :root{color-scheme:light dark}
@@ -110,6 +114,7 @@ header button{display:flex;align-items:center;justify-content:center;width:40px;
 <label for="theme">Tema</label><select id="theme"><option value="auto">Automático (do aparelho)</option><option value="light">Claro</option><option value="dark">Escuro</option></select></div>
 <div class="card"><h2>Objetivos</h2><p class="mut" id="cfggoal"></p><button type="button" id="cfgprofile" class="wide" style="margin-top:0">Editar perfil e objetivo</button><button type="button" id="cfgmacros" class="wide">Ajustar macros</button></div>
 <div class="card"><h2>Conta</h2><p class="mut" id="acctinfo">Entre para salvar seus dados na nuvem e usar em outros aparelhos.</p><button type="button" id="login" class="pri wide">Entrar com Google</button><button type="button" id="logout" class="wide" hidden>Sair da conta</button><p class="mut" id="syncmsg" role="status"></p></div>
+<div class="card" id="installcard" hidden><h2>App no celular</h2><p class="mut">Instale o kals para abrir pela tela inicial. Ele se atualiza sozinho.</p><button type="button" id="install" class="pri wide">Instalar app</button></div>
 <div class="card"><h2>Seus dados</h2>
 <details><summary>Backup e restauração</summary><textarea id="backup" aria-label="Texto do backup" placeholder="Para restaurar, cole aqui o texto do backup"></textarea><button type="button" id="bexport" class="wide">Gerar e copiar backup</button><button type="button" id="bimport" class="wide">Restaurar backup colado</button><p class="mut">Restaurar substitui os dados atuais.</p></details>
 <p class="err" id="cfgmsg" role="status"></p>
@@ -408,7 +413,7 @@ $("wlist").onclick=e=>{const b=e.target.closest("[data-wdel]");if(b){delete S.we
 $("wback").onclick=()=>{if(S.profile){render();show("diary")}else{macroPreview();show("profile")}};
 // ---------- configurações ----------
 S.settings||={theme:"auto",name:""};
-function applyTheme(){const t=S.settings.theme;if(t==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t}
+function applyTheme(){const t=S.settings.theme;if(t==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;const c=document.querySelector('meta[name="theme-color"]');if(c)c.content=getComputedStyle(document.body).backgroundColor}
 function greet(){const n=(S.settings.name||"").trim();$("hello").textContent=n?`Olá, ${n}`:"";$("hello").hidden=!n||S.settings.hello===false}
 applyTheme();greet();
 $("cfgbtn").onclick=()=>{$("uname").value=S.settings.name;$("showhello").checked=S.settings.hello!==false;$("theme").value=S.settings.theme;$("cfgmsg").textContent="";$("backup").value="";$("wipeconfirm").hidden=true;
@@ -522,6 +527,12 @@ $("wipe").onclick=()=>{$("wipetext").textContent=user?"Apagar tudo, neste aparel
 $("wipeyes").onclick=wipeAll;
 addEventListener("online",cloudChanged);
 cloudInit();
+// ---------- app instalável ----------
+if(!window.Capacitor?.isNativePlatform?.()&&["appkals.github.io","localhost"].includes(location.hostname)&&"serviceWorker"in navigator){
+ navigator.serviceWorker.register("sw.js").catch(()=>{});
+ let ask=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e;$("installcard").hidden=false});
+ $("install").onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;$("installcard").hidden=true};
+ addEventListener("appinstalled",()=>{$("installcard").hidden=true})}
 </script>
 </body>
 </html>
