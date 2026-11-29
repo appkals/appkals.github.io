@@ -42,11 +42,21 @@ body::before,body::after{content:"";position:fixed;left:0;right:0;background:var
 header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-bottom:12px}header h1{margin:0;font-size:24px}header div{display:flex;justify-content:flex-end}
 header button{display:flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;background:none;justify-self:start}
 #login:disabled{opacity:.5;cursor:default}
+#welcome{min-height:78vh;display:flex;flex-direction:column;justify-content:center;text-align:center;max-width:340px;margin:0 auto}
+#welcome h2{font-size:22px;margin-bottom:6px}#welcome .wide{margin-top:12px}#welcome button:disabled{opacity:.5;cursor:default}
+.logo{width:96px;height:96px;border-radius:26px;background:var(--fg);color:var(--bg);font-size:58px;font-weight:800;display:grid;place-items:center;margin:0 auto 24px}
 </style>
 </head>
 <body>
 <main>
-<header><button type="button" id="cfgbtn" aria-label="Configurações" title="Configurações"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="3"/><circle cx="8" cy="16" r="3"/></svg></button><h1>Kals</h1><div><button type="button" id="calcbtn" aria-label="Calculadoras" title="Calculadoras"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8.5 12h0M12 12h0M15.5 12h0M8.5 16.5h0M12 16.5h0M15.5 16.5h0"/></svg></button><button type="button" id="weightbtn" aria-label="Evolução do peso" title="Evolução do peso"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16M7.5 15l4-4 3 2.5L20 8M16 8h4v4"/></svg></button></div></header>
+<section id="welcome" hidden>
+<div class="logo" aria-hidden="true">k</div>
+<h2>Bem-vindo ao kals</h2><p class="mut">Calorias e macros, de forma simples.</p>
+<button type="button" id="wlogin" class="pri wide" style="margin-top:32px">Entrar com Google</button>
+<button type="button" id="wskip" class="wide">Continuar sem login</button>
+<p class="mut" id="wmsg" role="status">Com a conta, seus dados ficam salvos na nuvem.</p>
+</section>
+<header><button type="button" id="cfgbtn" aria-label="Configurações" title="Configurações"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="3"/><circle cx="8" cy="16" r="3"/></svg></button><h1>kals</h1><div><button type="button" id="calcbtn" aria-label="Calculadoras" title="Calculadoras"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8.5 12h0M12 12h0M15.5 12h0M8.5 16.5h0M12 16.5h0M15.5 16.5h0"/></svg></button><button type="button" id="weightbtn" aria-label="Evolução do peso" title="Evolução do peso"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16M7.5 15l4-4 3 2.5L20 8M16 8h4v4"/></svg></button></div></header>
 
 <form id="profile" class="card" hidden novalidate>
 <h2>Seu perfil</h2>
@@ -114,7 +124,7 @@ header button{display:flex;align-items:center;justify-content:center;width:40px;
 <label for="theme">Tema</label><select id="theme"><option value="auto">Automático (do aparelho)</option><option value="light">Claro</option><option value="dark">Escuro</option></select></div>
 <div class="card"><h2>Objetivos</h2><p class="mut" id="cfggoal"></p><button type="button" id="cfgprofile" class="wide" style="margin-top:0">Editar perfil e objetivo</button><button type="button" id="cfgmacros" class="wide">Ajustar macros</button></div>
 <div class="card"><h2>Conta</h2><p class="mut" id="acctinfo">Entre para salvar seus dados na nuvem e usar em outros aparelhos.</p><button type="button" id="login" class="pri wide">Entrar com Google</button><button type="button" id="logout" class="wide" hidden>Sair da conta</button><p class="mut" id="syncmsg" role="status"></p></div>
-<div class="card" id="installcard" hidden><h2>App no celular</h2><p class="mut">Instale o Kals para abrir pela tela inicial. Ele se atualiza sozinho.</p><button type="button" id="install" class="pri wide">Instalar app</button></div>
+<div class="card" id="installcard" hidden><h2>App no celular</h2><p class="mut">Instale o kals para abrir pela tela inicial. Ele se atualiza sozinho.</p><button type="button" id="install" class="pri wide">Instalar app</button></div>
 <div class="card"><h2>Seus dados</h2>
 <details><summary>Backup e restauração</summary><textarea id="backup" aria-label="Texto do backup" placeholder="Para restaurar, cole aqui o texto do backup"></textarea><button type="button" id="bexport" class="wide">Gerar e copiar backup</button><button type="button" id="bimport" class="wide">Restaurar backup colado</button><p class="mut">Restaurar substitui os dados atuais.</p></details>
 <p class="err" id="cfgmsg" role="status"></p>
@@ -194,7 +204,7 @@ function targets(p){
  return{bmr:r(bmr),tdee:r(tdee),kcal,prot,fat:gord,carb};
 }
 const closeCustom=()=>{const f=$("custom");f.reset();f.parentNode.open=false;$("cerr").textContent=""};
-const show=id=>{closeCustom();["profile","diary","add","cal","calc","macroed","pesos","config"].forEach(x=>$(x).hidden=x!==id);scrollTo(0,0)};
+const show=id=>{closeCustom();["welcome","profile","diary","add","cal","calc","macroed","pesos","config"].forEach(x=>$(x).hidden=x!==id);document.querySelector("header").hidden=id==="welcome";scrollTo(0,0)};
 
 // a meta de cada dia fica guardada, para mudanças no perfil não alterarem o histórico
 const goalFor=k=>(k!==key(new Date())&&S.goals[k])||targets(S.profile);
@@ -294,7 +304,12 @@ $("profile").onsubmit=e=>{e.preventDefault();const p=readProfile();
   else if(t.kcal<t.tdee&&p.weight/(p.height/100)**2<18.5)m="Seu peso está abaixo da faixa de referência. Não use uma meta menor que o seu gasto diário; procure um profissional de saúde."}
  $("perr").textContent=m;if(m)return;if(S.profile)for(const k in S.days)S.goals[k]||=targets(S.profile);
  S.profile=p;S.goals[key(new Date())]=targets(p);save();render();show("diary")};
-if(S.profile){render();show("diary")}else{macroPreview();show("profile")}
+// boas-vindas: só no primeiro acesso
+const SEEN="kals-boas-vindas";
+function leaveWelcome(){try{localStorage.setItem(SEEN,"1")}catch(e){}if(!$("welcome").hidden){if(S.profile){render();show("diary")}else{macroPreview();show("profile")}}}
+let seen=false;try{seen=!!localStorage.getItem(SEEN)}catch(e){}
+if(S.profile){leaveWelcome();render();show("diary")}else if(seen){macroPreview();show("profile")}else show("welcome");
+$("wskip").onclick=leaveWelcome;
 // ---------- Calculadoras (fórmulas públicas) ----------
 const SEX=["sex","Sexo",[["m","Masculino"],["f","Feminino"]]];
 const num=(id,label,def,opt)=>[id,label,null,def,opt];
@@ -332,7 +347,7 @@ const CALCS=[
   const adj=+v.goal;if(adj<0&&lowBMI(v))return note("Peso abaixo da faixa de referência: procure um profissional antes de fazer déficit.");
   const lean=v.weight*(1-bf/100),bmr=370+21.6*lean,tk=4*v.weight*v.train/60,ck=6*v.weight*v.cardio/60,P=r(lean*v.pk),F=r(lean*v.fk);let limit=false;
   const rows=[["Descanso",0],["Treino",tk],["Cardio",ck],["Treino + cardio",tk+ck]].map(([n,x])=>{let k=(bmr*v.act+x)*(1+adj/100);const min=Math.max(minKcal(v),P*4+F*9);if(k<min){k=min;limit=true}return[n,r(k),r((k-P*4-F*9)/4)]});
-  return lines([["Gordura corporal",d1(bf)+"%"],["Massa magra",d1(lean)+" kg"],["TMB",r(bmr)+" kcal"],["Treino",r(tk)+" kcal"],["Cardio",r(ck)+" kcal"],["Gasto em dia de descanso",r(bmr*v.act)+" kcal"],["Proteína por dia",P+" g"],["Gordura por dia",F+" g"]])+table(["Dia","kcal","Carbo (g)"],rows)+(limit?note("Alguns dias foram elevados ao mínimo de segurança."):"")+note("Método do Kals: TMB de Katch-McArdle × fator da atividade do dia a dia, mais o gasto estimado do treino (4 kcal por kg por hora) e do cardio (6 kcal por kg por hora).")}},
+  return lines([["Gordura corporal",d1(bf)+"%"],["Massa magra",d1(lean)+" kg"],["TMB",r(bmr)+" kcal"],["Treino",r(tk)+" kcal"],["Cardio",r(ck)+" kcal"],["Gasto em dia de descanso",r(bmr*v.act)+" kcal"],["Proteína por dia",P+" g"],["Gordura por dia",F+" g"]])+table(["Dia","kcal","Carbo (g)"],rows)+(limit?note("Alguns dias foram elevados ao mínimo de segurança."):"")+note("Método do kals: TMB de Katch-McArdle × fator da atividade do dia a dia, mais o gasto estimado do treino (4 kcal por kg por hora) e do cardio (6 kcal por kg por hora).")}},
 {id:"tmb",name:"Taxa metabólica basal",
  fields:()=>[...BODY,ACT()],
  run(v){const e=checkBody(v);if(e)return note(e);const t=mifflin(v);
@@ -473,7 +488,9 @@ function refresh(){applyTheme();greet();
  else if(!$("cal").hidden)calendar();else if(!$("pesos").hidden)weightView();else if(!$("add").hidden&&!$("results").hidden)search();
  else if(!$("config").hidden){if(document.activeElement!==$("uname"))$("uname").value=S.settings.name||"";$("showhello").checked=S.settings.hello!==false;$("theme").value=S.settings.theme;
   $("cfggoal").textContent=S.profile?`Meta atual: ${targets(S.profile).kcal} kcal por dia`:"Preencha o perfil para calcular a meta."}}
-const status=t=>{$("syncmsg").textContent=t};
+const status=t=>{$("syncmsg").textContent=t;if(!$("welcome").hidden&&t)$("wmsg").textContent=t};
+const canLogin=on=>{$("login").disabled=$("wlogin").disabled=!on};
+const cloudNote=t=>{$("acctinfo").textContent=$("wmsg").textContent=t};
 const docOf=k=>{const m=/^[dgx]:(\d+)-(\d+)-/.exec(k);return m?`m-${m[1]}-${m[2]}`:"main"};
 const ref=id=>fb.doc(fb.db,"users",user.uid,"data",id);
 function run(){if(!user||!remote||busy||halted)return;
@@ -482,6 +499,7 @@ function run(){if(!user||!remote||busy||halted)return;
  const local=flat(S),base=sync.base||{},merged=merge(base,local,remote,first);
  const keys=[...new Set([...Object.keys(local),...Object.keys(merged)])];
  if(keys.some(k=>local[k]!==merged[k]))replaceState(unflat(merged));
+ leaveWelcome();
  const diff=[...new Set([...Object.keys(merged),...Object.keys(remote)])].filter(k=>merged[k]!==remote[k]),next={...merged};
  diff.forEach(k=>{if(k in base)next[k]=base[k];else delete next[k]});sync.base=next;keepSync();
  if(!diff.length){status("Dados sincronizados.");return}
@@ -499,6 +517,7 @@ function start(u){stop();user=u;account();if(!u){status("");return}
   try{localStorage.setItem("prato-conta-anterior",JSON.stringify(S))}catch(e){}sync={uid:u.uid,base:null,wiped:null};replaceState(blank())}
  else if(!sync.base){try{localStorage.setItem("prato-antes-login",JSON.stringify(S))}catch(e){}}
  sync.uid=u.uid;keepSync();status("Conectando à nuvem…");
+ if(!$("welcome").hidden)setTimeout(leaveWelcome,8000);
  unsub=fb.onSnapshot(fb.collection(fb.db,"users",u.uid,"data"),{includeMetadataChanges:true},snap=>{
   if(snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;const o={};let w=null;
   snap.forEach(d=>{const data=d.data();for(const k in data){if(k==="wiped")w=data[k];else o[k]=data[k]}});remote=o;snapWiped=w;
@@ -506,15 +525,21 @@ function start(u){stop();user=u;account();if(!u){status("");return}
   e=>status(`Não consegui acessar a nuvem (${e.code||"erro"}).`))}
 async function cloudInit(){const native=window.Capacitor?.isNativePlatform?.();
  const site=location.protocol==="https:"&&["appkals.github.io","kals-73f9e.web.app","kals-73f9e.firebaseapp.com","localhost"].includes(location.hostname);
- if(native||!site){$("login").disabled=true;$("acctinfo").textContent=native?"O login no app Android chega em uma próxima versão. Por enquanto, use o site appkals.github.io.":"O login funciona no site appkals.github.io.";return}
- $("login").disabled=true;
+ if(!native&&!site){canLogin(false);cloudNote("O login funciona no site appkals.github.io.");return}
+ canLogin(false);
  try{const[a,b,c]=await Promise.all(["app","auth","firestore"].map(n=>import(SDK+n+".js")));
-  const app=a.initializeApp(FB);fb={...b,...c,auth:b.getAuth(app),db:c.getFirestore(app)};fb.auth.languageCode="pt-BR";
-  $("login").disabled=false;fb.onAuthStateChanged(fb.auth,start)}
- catch(e){$("acctinfo").textContent="Sem conexão com o serviço de login. Verifique a internet e recarregue a página."}}
-$("login").onclick=async()=>{status("");try{await fb.signInWithPopup(fb.auth,new fb.GoogleAuthProvider())}catch(e){
+  const app=a.initializeApp(FB);fb={...b,...c,auth:native?b.initializeAuth(app,{persistence:b.indexedDBLocalPersistence}):b.getAuth(app),db:c.getFirestore(app)};fb.auth.languageCode="pt-BR";
+  canLogin(true);fb.onAuthStateChanged(fb.auth,start)}
+ catch(e){cloudNote("Sem conexão com o serviço de login. Verifique a internet e "+(native?"feche e abra o app.":"recarregue a página."))}}
+// no app Android o login usa a tela nativa do Google
+const nativeAuth=(m,o={})=>window.Capacitor.nativePromise("FirebaseAuthentication",m,o);
+async function nativeLogin(){let r;
+ try{r=await nativeAuth("signInWithGoogle")}catch(e){if(!/no credential/i.test(e.message))throw e;r=await nativeAuth("signInWithGoogle",{useCredentialManager:false})}
+ const t=r?.credential?.idToken;if(!t)throw{code:"sem-token"};await fb.signInWithCredential(fb.auth,fb.GoogleAuthProvider.credential(t))}
+$("login").onclick=async()=>{status("");const native=window.Capacitor?.isNativePlatform?.();try{if(native)await nativeLogin();else await fb.signInWithPopup(fb.auth,new fb.GoogleAuthProvider())}catch(e){
+ if(native){status(/cancel/i.test(e.message||"")?"Login cancelado.":`Não consegui entrar (${e.message||e.code||"erro"}).`);return}
  status({"auth/popup-blocked":"O navegador bloqueou a janela do Google. Libere pop-ups para este site e toque de novo.","auth/popup-closed-by-user":"A janela do Google foi fechada antes de concluir.","auth/cancelled-popup-request":"","auth/unauthorized-domain":"Este endereço não está autorizado no Firebase.","auth/network-request-failed":"Sem conexão. Tente novamente."}[e.code]??`Não consegui entrar (${e.code||"erro"}).`)}};
-$("logout").onclick=async()=>{stop();await fb.signOut(fb.auth);status("Você saiu. Os dados continuam neste aparelho.")};
+$("logout").onclick=async()=>{stop();if(window.Capacitor?.isNativePlatform?.())await nativeAuth("signOut").catch(()=>{});await fb.signOut(fb.auth);status("Você saiu. Os dados continuam neste aparelho.")};
 // apagar tudo: com a conta conectada, apaga também na nuvem
 async function wipeAll(){
  if(user){if(!navigator.onLine||!remote){$("cfgmsg").textContent="Preciso de conexão para apagar os dados da nuvem. Tente novamente.";return}
@@ -526,6 +551,7 @@ async function wipeAll(){
 $("wipe").onclick=()=>{$("wipetext").textContent=user?"Apagar tudo, neste aparelho e na nuvem? Não dá para desfazer.":"Apagar tudo? Não dá para desfazer.";$("wipeconfirm").hidden=false};
 $("wipeyes").onclick=wipeAll;
 addEventListener("online",cloudChanged);
+$("wlogin").onclick=()=>$("login").onclick();
 cloudInit();
 // ---------- app instalável ----------
 if(!window.Capacitor?.isNativePlatform?.()&&["appkals.github.io","localhost"].includes(location.hostname)&&"serviceWorker"in navigator){
