@@ -37,6 +37,7 @@ body{padding:var(--sat) var(--safe-area-inset-right,env(safe-area-inset-right,0p
 body::before,body::after{content:"";position:fixed;left:0;right:0;background:var(--bg);z-index:10;pointer-events:none}body::before{top:0;height:var(--sat)}body::after{bottom:0;height:var(--sab)}
 header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-bottom:12px}header h1{margin:0;font-size:24px}header div{display:flex;justify-content:flex-end}
 header button{display:flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;background:none;justify-self:start}
+#login:disabled{opacity:.5;cursor:default}
 </style>
 </head>
 <body>
@@ -108,12 +109,12 @@ header button{display:flex;align-items:center;justify-content:center;width:40px;
 <label style="display:flex;gap:10px;align-items:center;color:var(--fg);font-size:15px;margin:14px 0 4px"><input type="checkbox" id="showhello" style="width:20px;height:20px;accent-color:var(--fg)">Mostrar a saudação com meu nome</label>
 <label for="theme">Tema</label><select id="theme"><option value="auto">Automático (do aparelho)</option><option value="light">Claro</option><option value="dark">Escuro</option></select></div>
 <div class="card"><h2>Objetivos</h2><p class="mut" id="cfggoal"></p><button type="button" id="cfgprofile" class="wide" style="margin-top:0">Editar perfil e objetivo</button><button type="button" id="cfgmacros" class="wide">Ajustar macros</button></div>
-<div class="card"><h2>Conta</h2><p class="mut">Em breve: login e sincronização. Por enquanto, os dados ficam só neste aparelho.</p><button type="button" class="wide" disabled style="opacity:.5;cursor:default">Entrar com Google (em breve)</button></div>
+<div class="card"><h2>Conta</h2><p class="mut" id="acctinfo">Entre para salvar seus dados na nuvem e usar em outros aparelhos.</p><button type="button" id="login" class="pri wide">Entrar com Google</button><button type="button" id="logout" class="wide" hidden>Sair da conta</button><p class="mut" id="syncmsg" role="status"></p></div>
 <div class="card"><h2>Seus dados</h2>
 <details><summary>Backup e restauração</summary><textarea id="backup" aria-label="Texto do backup" placeholder="Para restaurar, cole aqui o texto do backup"></textarea><button type="button" id="bexport" class="wide">Gerar e copiar backup</button><button type="button" id="bimport" class="wide">Restaurar backup colado</button><p class="mut">Restaurar substitui os dados atuais.</p></details>
 <p class="err" id="cfgmsg" role="status"></p>
 <button type="button" id="wipe" class="wide">Apagar todos os dados</button>
-<div id="wipeconfirm" hidden><p><strong>Apagar tudo? Não dá para desfazer.</strong></p><div class="row"><button type="button" id="wipeno">Cancelar</button><button type="button" id="wipeyes" class="pri">Sim, apagar</button></div></div></div>
+<div id="wipeconfirm" hidden><p><strong id="wipetext">Apagar tudo? Não dá para desfazer.</strong></p><div class="row"><button type="button" id="wipeno">Cancelar</button><button type="button" id="wipeyes" class="pri">Sim, apagar</button></div></div></div>
 </section>
 
 <section id="add" class="card" hidden>
@@ -165,7 +166,7 @@ const favId=f=>f[0]+"|"+r(f[1]);
 if(!S.extra){S.extra={};S.meals.forEach((_,m)=>{if(m<4)return;let days=Object.keys(S.days).filter(k=>S.days[k].some(i=>i.m===m));
  if(!days.length){const d=new Date();days=[[d.getFullYear(),d.getMonth()+1,d.getDate()].join("-")]}days.forEach(k=>(S.extra[k]||=[]).push(m))})}
 const shown=(m,k)=>m<4||!!S.extra[k]?.includes(m)||!!S.days[k]?.some(i=>i.m===m);
-const save=()=>{try{localStorage.setItem("prato",JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem("prato",JSON.stringify(S))}catch(e){}cloudChanged()};
 let day=new Date(),meal=0,food=null,moving=null;
 const key=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].join("-");
 const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
@@ -425,9 +426,102 @@ $("bimport").onclick=()=>{try{const d=JSON.parse($("backup").value,(k,v)=>typeof
   if(!d||!d.profile||typeof d.days!=="object"||!Array.isArray(d.custom))throw 0;localStorage.setItem("prato",JSON.stringify(d));location.reload()}
  catch(e){$("cfgmsg").textContent="Não consegui restaurar. Cole o texto completo do backup."}};
 $("wipe").onclick=()=>$("wipeconfirm").hidden=false;$("wipeno").onclick=()=>$("wipeconfirm").hidden=true;
-$("wipeyes").onclick=()=>{try{localStorage.removeItem("prato")}catch(e){}location.reload()};
 // tocar de novo no ícone fecha a tela
 for(const[btn,view]of[["cfgbtn","config"],["calcbtn","calc"],["weightbtn","pesos"]]){const open=$(btn).onclick;$(btn).onclick=()=>$(view).hidden?open():home()}
+// ---------- conta Google e sincronização ----------
+const FB={apiKey:"AIzaSyAh2ZGw_gX1CEsA5fLcBI0VRuhJcA0MSfg",authDomain:"kals-73f9e.firebaseapp.com",projectId:"kals-73f9e",storageBucket:"kals-73f9e.firebasestorage.app",messagingSenderId:"550902233484",appId:"1:550902233484:web:ab1587051d7d07d8b3fea9"};
+const SDK="https://www.gstatic.com/firebasejs/13.4.0/firebase-";
+const MEALS=["Café da manhã","Almoço","Lanche","Jantar"];
+let fb=null,user=null,unsub=null,remote=null,busy=false,halted=false,gen=0,timer=null,snapWiped=null,sync={uid:null,base:null,wiped:null};
+try{const s=JSON.parse(localStorage.getItem("kals-sync"));if(s&&localStorage.getItem("prato"))sync=s}catch(e){}
+const keepSync=()=>{try{localStorage.setItem("kals-sync",JSON.stringify(sync))}catch(e){}};
+const blank=()=>({profile:null,days:{},custom:[],goals:{},meals:MEALS.slice(),fav:[],extra:{},weights:{},settings:{theme:"auto",name:""}});
+// o estado vira pares chave/texto, para juntar mudanças item por item
+function flat(s){const o={},J=JSON.stringify;if(s.profile)o.profile=J(s.profile);o.custom=J(s.custom||[]);o.fav=J(s.fav||[]);
+ (s.meals||[]).forEach((n,i)=>o["meal:"+i]=J(n));
+ for(const[p,m]of[["d:",s.days],["g:",s.goals],["x:",s.extra],["w:",s.weights],["s:",s.settings]])for(const k in m||{})if(m[k]!==undefined)o[p+k]=J(m[k]);return o}
+function unflat(o){const s=blank();s.meals=[];s.settings={theme:"auto",name:""};
+ for(const k in o){const v=JSON.parse(o[k]),i=k.indexOf(":"),p=k.slice(0,i),n=k.slice(i+1);
+  if(i<0)s[k]=v;else if(p==="meal")s.meals[+n]=v;else({d:s.days,g:s.goals,x:s.extra,w:s.weights,s:s.settings})[p][n]=v}
+ for(let i=0;i<Math.max(4,s.meals.length);i++)s.meals[i]??=MEALS[i]||"Refeição";return s}
+const union=(a,b)=>[...new Set([...JSON.parse(a),...JSON.parse(b)].map(x=>JSON.stringify(x)))].map(x=>JSON.parse(x));
+function merge(base,local,rem,first){const o={};
+ for(const k of new Set([...Object.keys(base),...Object.keys(local),...Object.keys(rem)])){const b=base[k],l=local[k],c=rem[k];let v;
+  if(l===c||c===b)v=l;else if(l===b)v=c;
+  else if(!first)v=l;
+  else if(l===undefined)v=c;else if(c===undefined)v=l;
+  else v=/^(d:|x:|custom$|fav$)/.test(k)?JSON.stringify(union(c,l)):c;
+  if(v!==undefined)o[k]=v}
+ return o}
+// no primeiro login, refeições extras com o mesmo número e nomes diferentes não se misturam
+function remapMeals(rem){let next=Math.max(S.meals.length,...Object.keys(rem).filter(k=>k.startsWith("meal:")).map(k=>+k.slice(5)+1));const map={};
+ S.meals.forEach((n,i)=>{if(i>=4&&rem["meal:"+i]!==undefined&&rem["meal:"+i]!==JSON.stringify(n))map[i]=next++});
+ for(const i in map){S.meals[map[i]]=S.meals[i];delete S.meals[i]}
+ for(const k in S.days)S.days[k].forEach(f=>{if(f.m in map)f.m=map[f.m]});
+ for(const k in S.extra)S.extra[k]=S.extra[k].map(m=>m in map?map[m]:m)}
+function replaceState(n){for(const k in S)delete S[k];Object.assign(S,n);moving=null;
+ try{localStorage.setItem("prato",JSON.stringify(S))}catch(e){}refresh()}
+function refresh(){applyTheme();greet();
+ if(document.activeElement?.closest?.("#meals"))return;
+ if(!$("diary").hidden){S.profile?render():home()}
+ else if(!$("profile").hidden){if(S.profile&&!$("age").value){render();show("diary")}}
+ else if(!$("cal").hidden)calendar();else if(!$("pesos").hidden)weightView();else if(!$("add").hidden&&!$("results").hidden)search();
+ else if(!$("config").hidden){if(document.activeElement!==$("uname"))$("uname").value=S.settings.name||"";$("showhello").checked=S.settings.hello!==false;$("theme").value=S.settings.theme;
+  $("cfggoal").textContent=S.profile?`Meta atual: ${targets(S.profile).kcal} kcal por dia`:"Preencha o perfil para calcular a meta."}}
+const status=t=>{$("syncmsg").textContent=t};
+const docOf=k=>{const m=/^[dgx]:(\d+)-(\d+)-/.exec(k);return m?`m-${m[1]}-${m[2]}`:"main"};
+const ref=id=>fb.doc(fb.db,"users",user.uid,"data",id);
+function run(){if(!user||!remote||busy||halted)return;
+ if(snapWiped!==sync.wiped){if(sync.base){sync.base=null;replaceState(blank())}sync.wiped=snapWiped}
+ const first=!sync.base;if(first)remapMeals(remote);
+ const local=flat(S),base=sync.base||{},merged=merge(base,local,remote,first);
+ const keys=[...new Set([...Object.keys(local),...Object.keys(merged)])];
+ if(keys.some(k=>local[k]!==merged[k]))replaceState(unflat(merged));
+ const diff=[...new Set([...Object.keys(merged),...Object.keys(remote)])].filter(k=>merged[k]!==remote[k]),next={...merged};
+ diff.forEach(k=>{if(k in base)next[k]=base[k];else delete next[k]});sync.base=next;keepSync();
+ if(!diff.length){status("Dados sincronizados.");return}
+ const docs={};diff.forEach(k=>(docs[docOf(k)]||={})[k]=merged[k]??fb.deleteField());
+ const batch=fb.writeBatch(fb.db);for(const id in docs)batch.set(ref(id),docs[id],{merge:true});
+ busy=true;const g=gen;status(navigator.onLine?"Sincronizando…":"Sem conexão. Vou enviar quando a internet voltar.");
+ batch.commit().then(()=>{if(g!==gen)return;diff.forEach(k=>{if(k in merged){sync.base[k]=remote[k]=merged[k]}else{delete sync.base[k];delete remote[k]}});keepSync();busy=false;run()})
+ .catch(e=>{if(g!==gen)return;busy=false;halted=true;status(`Não consegui salvar na nuvem (${e.code||"erro"}). Os dados continuam neste aparelho.`)})}
+function cloudChanged(){if(!user)return;halted=false;clearTimeout(timer);timer=setTimeout(run,600)}
+function stop(){gen++;unsub?.();unsub=null;remote=null;busy=false;halted=false;clearTimeout(timer)}
+function account(){$("login").hidden=!!user;$("logout").hidden=!user;
+ $("acctinfo").textContent=user?`Conectado como ${user.email||user.displayName}.`:"Entre para salvar seus dados na nuvem e usar em outros aparelhos."}
+function start(u){stop();user=u;account();if(!u){status("");return}
+ if(sync.uid&&sync.uid!==u.uid){ // outra conta: não mistura os dados
+  try{localStorage.setItem("prato-conta-anterior",JSON.stringify(S))}catch(e){}sync={uid:u.uid,base:null,wiped:null};replaceState(blank())}
+ else if(!sync.base){try{localStorage.setItem("prato-antes-login",JSON.stringify(S))}catch(e){}}
+ sync.uid=u.uid;keepSync();status("Conectando à nuvem…");
+ unsub=fb.onSnapshot(fb.collection(fb.db,"users",u.uid,"data"),{includeMetadataChanges:true},snap=>{
+  if(snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;const o={};let w=null;
+  snap.forEach(d=>{const data=d.data();for(const k in data){if(k==="wiped")w=data[k];else o[k]=data[k]}});remote=o;snapWiped=w;
+  try{run()}catch(e){halted=true;status("Não consegui ler os dados da nuvem.")}},
+  e=>status(`Não consegui acessar a nuvem (${e.code||"erro"}).`))}
+async function cloudInit(){const native=window.Capacitor?.isNativePlatform?.();
+ const site=location.protocol==="https:"&&["appkals.github.io","kals-73f9e.web.app","kals-73f9e.firebaseapp.com","localhost"].includes(location.hostname);
+ if(native||!site){$("login").disabled=true;$("acctinfo").textContent=native?"O login no app Android chega em uma próxima versão. Por enquanto, use o site appkals.github.io.":"O login funciona no site appkals.github.io.";return}
+ $("login").disabled=true;
+ try{const[a,b,c]=await Promise.all(["app","auth","firestore"].map(n=>import(SDK+n+".js")));
+  const app=a.initializeApp(FB);fb={...b,...c,auth:b.getAuth(app),db:c.getFirestore(app)};fb.auth.languageCode="pt-BR";
+  $("login").disabled=false;fb.onAuthStateChanged(fb.auth,start)}
+ catch(e){$("acctinfo").textContent="Sem conexão com o serviço de login. Verifique a internet e recarregue a página."}}
+$("login").onclick=async()=>{status("");try{await fb.signInWithPopup(fb.auth,new fb.GoogleAuthProvider())}catch(e){
+ status({"auth/popup-blocked":"O navegador bloqueou a janela do Google. Libere pop-ups para este site e toque de novo.","auth/popup-closed-by-user":"A janela do Google foi fechada antes de concluir.","auth/cancelled-popup-request":"","auth/unauthorized-domain":"Este endereço não está autorizado no Firebase.","auth/network-request-failed":"Sem conexão. Tente novamente."}[e.code]??`Não consegui entrar (${e.code||"erro"}).`)}};
+$("logout").onclick=async()=>{stop();await fb.signOut(fb.auth);status("Você saiu. Os dados continuam neste aparelho.")};
+// apagar tudo: com a conta conectada, apaga também na nuvem
+async function wipeAll(){
+ if(user){if(!navigator.onLine||!remote){$("cfgmsg").textContent="Preciso de conexão para apagar os dados da nuvem. Tente novamente.";return}
+  stop();halted=true;$("cfgmsg").textContent="Apagando…";
+  try{const all=await fb.getDocs(fb.collection(fb.db,"users",user.uid,"data")),batch=fb.writeBatch(fb.db);
+   all.forEach(d=>{if(d.id!=="main")batch.delete(d.ref)});batch.set(ref("main"),{wiped:Date.now()});await batch.commit()}
+  catch(e){$("cfgmsg").textContent="Não consegui apagar os dados da nuvem. Nada foi apagado neste aparelho.";start(user);return}}
+ try{["prato","kals-sync","prato-antes-login","prato-conta-anterior"].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()}
+$("wipe").onclick=()=>{$("wipetext").textContent=user?"Apagar tudo, neste aparelho e na nuvem? Não dá para desfazer.":"Apagar tudo? Não dá para desfazer.";$("wipeconfirm").hidden=false};
+$("wipeyes").onclick=wipeAll;
+addEventListener("online",cloudChanged);
+cloudInit();
 </script>
 </body>
 </html>
