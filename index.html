@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>kals</title>
+<title>Kals</title>
 <style>
 :root{color-scheme:light dark}
 :root{--bg:#fff;--card:#fff;--fg:#0a0a0a;--mut:#666;--line:#e4e4e4}
@@ -46,7 +46,7 @@ header button{display:flex;align-items:center;justify-content:center;width:40px;
 </head>
 <body>
 <main>
-<header><button type="button" id="cfgbtn" aria-label="Configurações" title="Configurações"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="3"/><circle cx="8" cy="16" r="3"/></svg></button><h1>kals</h1><div><button type="button" id="calcbtn" aria-label="Calculadoras" title="Calculadoras"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8.5 12h0M12 12h0M15.5 12h0M8.5 16.5h0M12 16.5h0M15.5 16.5h0"/></svg></button><button type="button" id="weightbtn" aria-label="Evolução do peso" title="Evolução do peso"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16M7.5 15l4-4 3 2.5L20 8M16 8h4v4"/></svg></button></div></header>
+<header><button type="button" id="cfgbtn" aria-label="Configurações" title="Configurações"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="3"/><circle cx="8" cy="16" r="3"/></svg></button><h1>Kals</h1><div><button type="button" id="calcbtn" aria-label="Calculadoras" title="Calculadoras"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8.5 12h0M12 12h0M15.5 12h0M8.5 16.5h0M12 16.5h0M15.5 16.5h0"/></svg></button><button type="button" id="weightbtn" aria-label="Evolução do peso" title="Evolução do peso"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16M7.5 15l4-4 3 2.5L20 8M16 8h4v4"/></svg></button></div></header>
 
 <form id="profile" class="card" hidden novalidate>
 <h2>Seu perfil</h2>
@@ -114,7 +114,7 @@ header button{display:flex;align-items:center;justify-content:center;width:40px;
 <label for="theme">Tema</label><select id="theme"><option value="auto">Automático (do aparelho)</option><option value="light">Claro</option><option value="dark">Escuro</option></select></div>
 <div class="card"><h2>Objetivos</h2><p class="mut" id="cfggoal"></p><button type="button" id="cfgprofile" class="wide" style="margin-top:0">Editar perfil e objetivo</button><button type="button" id="cfgmacros" class="wide">Ajustar macros</button></div>
 <div class="card"><h2>Conta</h2><p class="mut" id="acctinfo">Entre para salvar seus dados na nuvem e usar em outros aparelhos.</p><button type="button" id="login" class="pri wide">Entrar com Google</button><button type="button" id="logout" class="wide" hidden>Sair da conta</button><p class="mut" id="syncmsg" role="status"></p></div>
-<div class="card" id="installcard" hidden><h2>App no celular</h2><p class="mut">Instale o kals para abrir pela tela inicial. Ele se atualiza sozinho.</p><button type="button" id="install" class="pri wide">Instalar app</button></div>
+<div class="card" id="installcard" hidden><h2>App no celular</h2><p class="mut">Instale o Kals para abrir pela tela inicial. Ele se atualiza sozinho.</p><button type="button" id="install" class="pri wide">Instalar app</button></div>
 <div class="card"><h2>Seus dados</h2>
 <details><summary>Backup e restauração</summary><textarea id="backup" aria-label="Texto do backup" placeholder="Para restaurar, cole aqui o texto do backup"></textarea><button type="button" id="bexport" class="wide">Gerar e copiar backup</button><button type="button" id="bimport" class="wide">Restaurar backup colado</button><p class="mut">Restaurar substitui os dados atuais.</p></details>
 <p class="err" id="cfgmsg" role="status"></p>
@@ -332,7 +332,7 @@ const CALCS=[
   const adj=+v.goal;if(adj<0&&lowBMI(v))return note("Peso abaixo da faixa de referência: procure um profissional antes de fazer déficit.");
   const lean=v.weight*(1-bf/100),bmr=370+21.6*lean,tk=4*v.weight*v.train/60,ck=6*v.weight*v.cardio/60,P=r(lean*v.pk),F=r(lean*v.fk);let limit=false;
   const rows=[["Descanso",0],["Treino",tk],["Cardio",ck],["Treino + cardio",tk+ck]].map(([n,x])=>{let k=(bmr*v.act+x)*(1+adj/100);const min=Math.max(minKcal(v),P*4+F*9);if(k<min){k=min;limit=true}return[n,r(k),r((k-P*4-F*9)/4)]});
-  return lines([["Gordura corporal",d1(bf)+"%"],["Massa magra",d1(lean)+" kg"],["TMB",r(bmr)+" kcal"],["Treino",r(tk)+" kcal"],["Cardio",r(ck)+" kcal"],["Gasto em dia de descanso",r(bmr*v.act)+" kcal"],["Proteína por dia",P+" g"],["Gordura por dia",F+" g"]])+table(["Dia","kcal","Carbo (g)"],rows)+(limit?note("Alguns dias foram elevados ao mínimo de segurança."):"")+note("Método do kals: TMB de Katch-McArdle × fator da atividade do dia a dia, mais o gasto estimado do treino (4 kcal por kg por hora) e do cardio (6 kcal por kg por hora).")}},
+  return lines([["Gordura corporal",d1(bf)+"%"],["Massa magra",d1(lean)+" kg"],["TMB",r(bmr)+" kcal"],["Treino",r(tk)+" kcal"],["Cardio",r(ck)+" kcal"],["Gasto em dia de descanso",r(bmr*v.act)+" kcal"],["Proteína por dia",P+" g"],["Gordura por dia",F+" g"]])+table(["Dia","kcal","Carbo (g)"],rows)+(limit?note("Alguns dias foram elevados ao mínimo de segurança."):"")+note("Método do Kals: TMB de Katch-McArdle × fator da atividade do dia a dia, mais o gasto estimado do treino (4 kcal por kg por hora) e do cardio (6 kcal por kg por hora).")}},
 {id:"tmb",name:"Taxa metabólica basal",
  fields:()=>[...BODY,ACT()],
  run(v){const e=checkBody(v);if(e)return note(e);const t=mifflin(v);
