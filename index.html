@@ -40,6 +40,14 @@ input[type=range]{padding:0;border:0;accent-color:var(--fg)}#grid{display:grid;g
 body{padding:var(--sat) var(--safe-area-inset-right,env(safe-area-inset-right,0px)) var(--sab) var(--safe-area-inset-left,env(safe-area-inset-left,0px))}
 body::before,body::after{content:"";position:fixed;left:0;right:0;background:var(--bg);z-index:10;pointer-events:none}body::before{top:0;height:var(--sat)}body::after{bottom:0;height:var(--sab)}
 header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-bottom:12px}header h1{margin:0;font-size:24px}header div{display:flex;justify-content:flex-end}
+label.check{display:flex;gap:10px;align-items:center;color:var(--fg);font-size:15px;margin:12px 0 4px}label.check input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--fg)}label.check span{margin-left:auto}
+#explist label.meal{border-top:1px solid var(--line);padding-top:12px;font-weight:600}#explist p{margin:0 0 4px 30px}
+#expprev{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-size:13px;line-height:1.5;border:1px solid var(--line);border-radius:12px;padding:12px;max-height:240px;overflow:auto}
+#codeform{margin-top:10px;flex-wrap:nowrap}#codeform input{flex:1;min-width:0;margin:0}#codeform button{margin:0}#video{width:100%;max-height:50vh;object-fit:cover;border-radius:12px;margin-top:10px;background:#000}#offnote a{color:inherit}
+button.menu{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}button.menu span span{display:block;font-weight:400}
+#date{display:flex;align-items:center;justify-content:center;gap:8px}
+#spdays{display:flex;flex-wrap:wrap;gap:6px}#spdays button{flex:1;min-width:40px;margin:0;padding:8px 0}#spdays button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+#splitmodels{display:flex;flex-direction:column}#splitlist pre{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-size:14px;line-height:1.6;margin:10px 0 0}
 header h1 button{width:auto;height:auto;font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;padding:0 12px}
 header button{display:flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;background:none;justify-self:start}
 #login:disabled{opacity:.5;cursor:default}
@@ -57,7 +65,7 @@ header button{display:flex;align-items:center;justify-content:center;width:40px;
 <button type="button" id="wskip" class="wide">Continuar sem login</button>
 <p class="mut" id="wmsg" role="status">Com a conta, seus dados ficam salvos na nuvem.</p>
 </section>
-<header><button type="button" id="cfgbtn" aria-label="Configurações" title="Configurações"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="3"/><circle cx="8" cy="16" r="3"/></svg></button><h1><button type="button" id="homebtn" aria-label="Ir para a tela inicial">kals</button></h1><div><button type="button" id="calcbtn" aria-label="Calculadoras" title="Calculadoras"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8.5 12h0M12 12h0M15.5 12h0M8.5 16.5h0M12 16.5h0M15.5 16.5h0"/></svg></button><button type="button" id="weightbtn" aria-label="Evolução do peso" title="Evolução do peso"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16M7.5 15l4-4 3 2.5L20 8M16 8h4v4"/></svg></button></div></header>
+<header><button type="button" id="cfgbtn" aria-label="Configurações" title="Configurações"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="3"/><circle cx="8" cy="16" r="3"/></svg></button><h1><button type="button" id="homebtn" aria-label="Ir para a tela inicial">kals</button></h1><div><button type="button" id="weightbtn" aria-label="Evolução do peso" title="Evolução do peso"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16M7.5 15l4-4 3 2.5L20 8M16 8h4v4"/></svg></button></div></header>
 
 <form id="profile" class="card" hidden novalidate>
 <h2>Seu perfil</h2>
@@ -82,7 +90,6 @@ header button{display:flex;align-items:center;justify-content:center;width:40px;
 <div id="meals"></div>
 <button type="button" id="newmeal" class="wide" style="margin:0 0 12px">+ Mais uma refeição</button>
 <div id="mealform" class="card" hidden><strong>Qual refeição repetir?</strong><div id="mealopts"></div><button type="button" id="mealcancel" class="wide">Cancelar</button></div>
-<button id="edit" class="wide">Editar perfil</button>
 <p class="mut c">Este app não substitui um nutricionista.</p>
 </div>
 
@@ -118,23 +125,59 @@ header button{display:flex;align-items:center;justify-content:center;width:40px;
 <div id="wstats" style="margin-top:16px"></div><div id="wchart"></div><div id="wlist"></div>
 </section>
 
-<section id="config" hidden>
-<div class="card"><div class="row"><h2>Configurações</h2><button type="button" id="cfgback">Voltar</button></div>
+<section id="perfilcfg" hidden>
+<div class="card"><div class="row"><h2>Perfil</h2><button type="button" id="perfback">Voltar</button></div>
 <label for="uname">Seu nome</label><input id="uname" maxlength="30" autocomplete="given-name" placeholder="Como quer ser chamado?">
-<label style="display:flex;gap:10px;align-items:center;color:var(--fg);font-size:15px;margin:14px 0 4px"><input type="checkbox" id="showhello" style="width:20px;height:20px;accent-color:var(--fg)">Mostrar a saudação com meu nome</label>
-<label for="theme">Tema</label><select id="theme"><option value="auto">Automático (do aparelho)</option><option value="light">Claro</option><option value="dark">Escuro</option></select></div>
+<label style="display:flex;gap:10px;align-items:center;color:var(--fg);font-size:15px;margin:14px 0 4px"><input type="checkbox" id="showhello" style="width:20px;height:20px;accent-color:var(--fg)">Mostrar a saudação com meu nome</label></div>
 <div class="card"><h2>Objetivos</h2><p class="mut" id="cfggoal"></p><button type="button" id="cfgprofile" class="wide" style="margin-top:0">Editar perfil e objetivo</button><button type="button" id="cfgmacros" class="wide">Ajustar macros</button></div>
 <div class="card"><h2>Conta</h2><p class="mut" id="acctinfo">Entre para salvar seus dados na nuvem e usar em outros aparelhos.</p><button type="button" id="login" class="pri wide">Entrar com Google</button><button type="button" id="logout" class="wide" hidden>Sair da conta</button><div id="outconfirm" hidden><p><strong id="outtext"></strong></p><div class="row"><button type="button" id="outno">Cancelar</button><button type="button" id="outyes" class="pri">Sim, sair</button></div></div><p class="mut" id="syncmsg" role="status"></p></div>
-<div class="card" id="installcard" hidden><h2>App no celular</h2><p class="mut">Instale o kals para abrir pela tela inicial. Ele se atualiza sozinho.</p><button type="button" id="install" class="pri wide">Instalar app</button></div>
 <div class="card"><h2>Seus dados</h2>
 <details><summary>Backup e restauração</summary><textarea id="backup" aria-label="Texto do backup" placeholder="Para restaurar, cole aqui o texto do backup"></textarea><button type="button" id="bexport" class="wide">Gerar e copiar backup</button><button type="button" id="bimport" class="wide">Restaurar backup colado</button><p class="mut">Restaurar substitui os dados atuais.</p></details>
 <p class="err" id="cfgmsg" role="status"></p>
 <button type="button" id="wipe" class="wide">Apagar todos os dados</button>
 <div id="wipeconfirm" hidden><p><strong id="wipetext">Apagar tudo? Não dá para desfazer.</strong></p><div class="row"><button type="button" id="wipeno">Cancelar</button><button type="button" id="wipeyes" class="pri">Sim, apagar</button></div></div></div>
+<p class="mut c" id="verinfo"></p>
+</section>
+
+<section id="config" hidden>
+<div class="card"><div class="row"><h2>Configurações</h2><button type="button" id="cfgback">Voltar</button></div>
+<button type="button" id="perfbtn" class="wide menu"><span><strong>Perfil</strong><span class="mut">Nome, objetivos, conta e dados</span></span><span aria-hidden="true">›</span></button>
+<label for="theme">Tema</label><select id="theme"><option value="auto">Automático (do aparelho)</option><option value="light">Claro</option><option value="dark">Escuro</option></select>
+<label for="calmode">Calendário: texto ao lado do ícone</label><select id="calmode"><option value="today">Hoje (padrão)</option><option value="week">Dia da semana</option><option value="date">Data por escrito</option><option value="off">Desativado, só o ícone</option></select></div>
+<div class="card"><h2>Treino e ferramentas</h2><button type="button" id="splitbtn" class="wide menu" style="margin-top:12px"><span><strong>Divisão de treino</strong><span class="mut">Dias, grupos e exercícios</span></span><span aria-hidden="true">›</span></button><button type="button" id="calcopen" class="wide menu"><span><strong>Calculadoras</strong><span class="mut">Dieta, taxa basal e gordura corporal</span></span><span aria-hidden="true">›</span></button></div>
+<div class="card"><h2>Refeições</h2><p class="mut">Envie o que você comeu em um dia, em PDF ou em texto.</p><button type="button" id="expbtn" class="wide">Exportar refeições</button></div>
+<div class="card" id="installcard" hidden><h2>App no celular</h2><p class="mut">Instale o kals para abrir pela tela inicial. Ele se atualiza sozinho.</p><button type="button" id="install" class="pri wide">Instalar app</button></div>
+</section>
+
+<section id="treino" hidden>
+<div class="card"><div class="row"><h2>Divisão de treino</h2><button type="button" id="splitback">Voltar</button></div><p id="splittoday" hidden></p>
+<div id="splitstart"><p class="mut">Comece por um modelo e ajuste como quiser, ou crie do zero.</p><div id="splitmodels"></div></div></div>
+<div id="splitlist"></div>
+<form id="splitform" class="card" hidden novalidate><h2 id="splittitle"></h2>
+<label for="spname">Nome do treino</label><input id="spname" maxlength="40" placeholder="Ex.: A · Peito e tríceps">
+<label>Dias da semana</label><div id="spdays"></div>
+<label for="spex">Exercícios, um por linha</label><textarea id="spex" rows="7" maxlength="1500" placeholder="Supino reto 4x10"></textarea>
+<p class="err" id="sperr" role="alert"></p>
+<button class="pri wide">Salvar treino</button><button type="button" id="spcancel" class="wide">Cancelar</button><button type="button" id="spdel" class="wide" hidden></button></form>
+<button type="button" id="splitnew" class="wide">+ Novo treino</button>
+</section>
+
+<section id="exportar" class="card" hidden>
+<div class="row"><h2>Exportar refeições</h2><button type="button" id="expback">Voltar</button></div>
+<label for="expdate">Dia</label><input id="expdate" type="date">
+<div id="explist"></div>
+<div id="expopts"><label class="check"><input type="checkbox" id="expmac" checked>Incluir calorias e macros</label>
+<pre id="expprev"></pre>
+<button type="button" id="pdfsend" class="pri wide">Enviar PDF</button><button type="button" id="pdfsave" class="wide">Baixar PDF</button><button type="button" id="txtsend" class="wide">Enviar como texto</button><button type="button" id="txtcopy" class="wide">Copiar texto</button></div>
+<p class="mut" id="expmsg" role="status"></p>
 </section>
 
 <section id="add" class="card" hidden>
 <div class="row"><h2 id="addTitle"></h2><button id="close" type="button">Voltar</button></div>
+<button type="button" id="scanbtn" class="pri wide">Escanear código de barras</button>
+<form id="codeform" class="row" novalidate><input id="code" inputmode="numeric" maxlength="14" placeholder="Ou digite o código" aria-label="Código de barras"><button>Buscar</button></form>
+<div id="camera" hidden><video id="video" playsinline muted></video><p class="mut c">Aponte para o código de barras</p><button type="button" id="scanstop" class="wide">Cancelar leitura</button></div>
+<p class="mut" id="scanmsg" role="status"></p>
 <label for="q">Buscar alimento (★ favoritos aparecem primeiro)</label><input id="q" placeholder="Ex.: arroz, frango, banana">
 <div id="results"></div>
 <form id="qty" hidden novalidate>
@@ -146,6 +189,7 @@ header button{display:flex;align-items:center;justify-content:center;width:40px;
 </form>
 <details><summary>Cadastrar alimento (qualquer porção)</summary>
 <form id="custom" novalidate>
+<p class="mut" id="offnote" hidden></p>
 <label for="cn">Nome</label><input id="cn">
 <label for="cg">Porção em gramas (ex.: 120). Informe abaixo os valores dessa porção.</label><input id="cg" type="number" inputmode="decimal" step="any" value="100">
 <label for="cu">Medida caseira (o peso de 1 é a porção acima)</label><select id="cu"><option value="">Somente gramas</option><option>unidade</option><option>fatia</option><option>colher de sopa</option><option>scoop</option><option>pote</option></select>
@@ -169,8 +213,8 @@ const UNITS=[
 [/^(Azeite|Óleo)/,"colher de sopa",8],[/^Manteiga/,"colher de sopa",12],[/^Queijo, requeijão/,"colher de sopa",30],[/^Açúcar/,"colher de sopa",15],[/^Mel,/,"colher de sopa",20],[/^Aveia/,"colher de sopa",15],[/^Achocolatado/,"colher de sopa",15],
 [/^Arroz.*cozido/,"colher de sopa",25],[/^Feijão.*cozido/,"concha",100],
 [/^Leite (integral|desnatado) líquido/,"copo",200],[/^Iogurte, natural/,"pote",170],[/^Refrigerante/,"lata",350],[/^Paçoca/,"unidade",20]];
-const unitOf=f=>{if(f[5])return f[5];const u=UNITS.find(u=>u[0].test(f[0]));return u?[u[1],u[2]]:null};
-const plural=(n,u)=>n<=1?u:u.startsWith("colher")?u.replace("colher","colheres"):u+"s";
+const unitOf=f=>{if(f[5])return f[5];if(f[6])return null;const u=UNITS.find(u=>u[0].test(f[0]));return u?[u[1],u[2]]:null};
+const plural=(n,u)=>n<=1?u:u==="porção"?"porções":u.startsWith("colher")?u.replace("colher","colheres"):u+"s";
 const $=id=>document.getElementById(id);
 let S={profile:null,days:{},custom:[]};
 try{const s=JSON.parse(localStorage.getItem("prato"));if(s&&s.days)S=s}catch(e){}
@@ -183,7 +227,7 @@ if(!S.extra){S.extra={};S.meals.forEach((_,m)=>{if(m<4)return;let days=Object.ke
  if(!days.length){const d=new Date();days=[[d.getFullYear(),d.getMonth()+1,d.getDate()].join("-")]}days.forEach(k=>(S.extra[k]||=[]).push(m))})}
 const shown=(m,k)=>m<4||!!S.extra[k]?.includes(m)||!!S.days[k]?.some(i=>i.m===m);
 const save=()=>{try{localStorage.setItem("prato",JSON.stringify(S))}catch(e){}cloudChanged()};
-let day=new Date(),meal=0,food=null,moving=null;
+let day=new Date(),meal=0,food=null,moving=null,scanned=null,scanGen=0,camStop=null;
 const key=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].join("-");
 const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -205,7 +249,7 @@ function targets(p){
  return{bmr:r(bmr),tdee:r(tdee),kcal,prot,fat:gord,carb};
 }
 const closeCustom=()=>{const f=$("custom");f.reset();f.parentNode.open=false;$("cerr").textContent=""};
-const show=id=>{closeCustom();["welcome","profile","diary","add","cal","calc","macroed","pesos","config"].forEach(x=>$(x).hidden=x!==id);document.querySelector("header").hidden=id==="welcome";scrollTo(0,0)};
+const show=id=>{closeCustom();resetScan();["welcome","profile","diary","add","cal","calc","macroed","pesos","config","perfilcfg","treino","exportar"].forEach(x=>$(x).hidden=x!==id);document.querySelector("header").hidden=id==="welcome";scrollTo(0,0)};
 
 // a meta de cada dia fica guardada, para mudanças no perfil não alterarem o histórico
 const goalFor=k=>(k!==key(new Date())&&S.goals[k])||targets(S.profile);
@@ -228,7 +272,10 @@ function render(){
  const sum=a=>a.reduce((o,i)=>{const k=i.g/100;o[0]+=i.f[1]*k;o[1]+=i.f[2]*k;o[2]+=i.f[3]*k;o[3]+=i.f[4]*k;return o},[0,0,0,0]);
  const s=sum(list),left=t.kcal-r(s[0]);
  const bar=(v,m)=>`<div class="bar${v>m*1.05?" over":""}"><i style="width:${Math.min(100,v/m*100||0)}%"></i></div>`;
- $("date").innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>'+(key(day)===key(new Date())?"Hoje":day.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"}));
+ const mode=S.settings?.cal||"today",full=day.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}),thisYear=day.getFullYear()===new Date().getFullYear();
+ const label=mode==="off"?"":mode==="week"?day.toLocaleDateString("pt-BR",{weekday:"long"}).replace(/^./,c=>c.toUpperCase()):mode==="date"?day.toLocaleDateString("pt-BR",{day:"numeric",month:"long",...(thisYear?{}:{year:"numeric"})}):key(day)===key(new Date())?"Hoje":day.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"});
+ $("date").innerHTML=`<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17.5" rx="3"/><path d="M3 9h18M8 2.5v3M16 2.5v3"/><text x="12" y="18.4" text-anchor="middle" font-size="8.8" font-weight="700" fill="currentColor" stroke="none">${day.getDate()}</text></svg>${label?`<span>${label}</span>`:""}`;
+ $("date").setAttribute("aria-label",`Abrir calendário, ${full}`);
  $("summary").innerHTML=`<div class="big">${Math.abs(left)}</div><p class="c mut">${left>=0?"kcal restantes":"kcal acima da meta"}</p>${bar(s[0],t.kcal)}<p class="c mut">${r(s[0])} de ${t.kcal} kcal</p>`+
  [["Proteína",s[1],t.prot],["Carboidrato",s[2],t.carb],["Gordura",s[3],t.fat]].map(m=>`<div class="row"><button type="button" class="name" data-macro aria-label="Ajustar ${m[0]}">${m[0]}</button><span class="mut">${r(m[1])} / ${m[2]} g</span></div>${bar(m[1],m[2])}`).join("")+
  `<p class="mut">TMB ${t.bmr} kcal · gasto diário estimado ${t.tdee} kcal · ${balance(t)}</p>`;
@@ -275,12 +322,14 @@ function autoKcal(){const v=["cp","cc","cf"].map(i=>$(i).value);
  if(!manualKcal)$("ck").value=v.some(x=>x!=="")?Math.round((4*v[0]+4*v[1]+9*v[2])*10)/10:"";
  $("khint").textContent=manualKcal?"Calorias ajustadas manualmente. Apague o campo kcal para voltar ao automático.":"Calorias calculadas pelos macros (proteína e carbo 4 kcal/g, gordura 9 kcal/g). Você pode editar o campo kcal."}
 $("custom").oninput=e=>{if(e.target.id==="ck")manualKcal=e.target.value!=="";if(e.target.id!=="ck"||!manualKcal)autoKcal()};
-$("custom").onreset=()=>{manualKcal=false;setTimeout(autoKcal)};
+$("custom").onreset=()=>{manualKcal=false;scanned=null;$("offnote").hidden=true;setTimeout(autoKcal)};
 autoKcal();
 $("custom").onsubmit=e=>{e.preventDefault();const n=$("cn").value.trim(),raw=["ck","cp","cc","cf"].map(i=>$(i).value),v=raw.map(Number);
  const g=+$("cg").value;
  if(!n||!(g>0&&g<=5000)||raw[0]===""||v.some(x=>!(x>=0))||v[0]>g*9.05||v[1]+v[2]+v[3]>g*1.01){$("cerr").textContent="Confira: nome, porção de até 5000 g, kcal de até 9 por grama e macros somando no máximo o peso da porção.";return}
- const f=[n,...v.map(x=>x*100/g)];if($("cu").value)f.push([$("cu").value,g]);S.custom.unshift(f);save();$("cerr").textContent="";e.target.reset();e.target.parentNode.open=false;pick(f);if(!f[5]){$("grams").value=g;preview()}};
+ if(scanned&&raw.some(x=>x==="")){$("cerr").textContent="Complete kcal e macros com os dados do rótulo.";return}
+ const f=[n,...v.map(x=>x*100/g)];if($("cu").value)f.push([$("cu").value,g]);
+ if(scanned){f[5]=f[5]||(scanned.serving?["porção",scanned.serving]:null);f[6]=scanned.code;S.custom=S.custom.filter(x=>x[6]!==f[6])}S.custom.unshift(f);save();$("cerr").textContent="";e.target.reset();e.target.parentNode.open=false;pick(f);if(!f[5]){$("grams").value=g;preview()}};
 $("close").onclick=()=>show("diary");
 $("prev").onclick=()=>{day.setDate(day.getDate()-1);render()};
 $("next").onclick=()=>{day.setDate(day.getDate()+1);render()};
@@ -293,7 +342,7 @@ function macroPreview(){const p=readProfile(),man=!!p.macros;$("manual").hidden=
  const m=targets(p);$("mprev").textContent=m.kcal?`Total dos seus macros: ${m.kcal} kcal, ${balance(m)}. Sugerido para o objetivo: ${t.kcal} kcal.`:"Preencha os três macros."}
 $("mode").onchange=()=>{const p=readProfile();if(p.macros&&p.age&&p.weight&&p.height&&!$("mp").value){const t=targets({...p,macros:null});$("mp").value=t.prot;$("mc").value=t.carb;$("mf").value=t.fat}macroPreview()};
 $("profile").oninput=macroPreview;
-$("edit").onclick=()=>{const p=S.profile;for(const k of["sex","age","weight","height","act","goal"])$(k).value=p[k];$("pct").value=p.pct||20;$("mode").value=p.macros?"manual":"auto";["mp","mc","mf"].forEach((i,n)=>$(i).value=p.macros?p.macros[n]:"");macroPreview();show("profile")};
+const editProfile=()=>{const p=S.profile;for(const k of["sex","age","weight","height","act","goal"])$(k).value=p[k];$("pct").value=p.pct||20;$("mode").value=p.macros?"manual":"auto";["mp","mc","mf"].forEach((i,n)=>$(i).value=p.macros?p.macros[n]:"");macroPreview();show("profile")};
 $("profile").onsubmit=e=>{e.preventDefault();const p=readProfile();
  let m="";
  if(!(p.age>=18&&p.age<=100))m="Este app é para pessoas de 18 a 100 anos.";
@@ -376,8 +425,8 @@ $("cform").oninput=runCalc;$("cform").onsubmit=e=>e.preventDefault();
 $("cout").onclick=e=>{if(e.target.id!=="apply")return;const v=values();
  if(S.profile)for(const k in S.days)S.goals[k]||=targets(S.profile);
  S.profile={sex:v.sex,age:v.age,weight:v.weight,height:v.height,act:+v.act,goal:v.goal,pct:v.pct||20,macros:null};S.goals[key(new Date())]=targets(S.profile);save();render();show("diary")};
-$("calcbtn").onclick=()=>{openCalc(null);show("calc")};
-$("cback").onclick=()=>{if(current){openCalc(null);return}if(S.profile){render();show("diary")}else{macroPreview();show("profile")}};
+$("calcopen").onclick=()=>{openCalc(null);show("calc")};
+$("cback").onclick=()=>{if(current){openCalc(null);return}$("cfgbtn").onclick()};
 // ---------- ajuste de macros por gramas ou % ----------
 const MAC=[["Proteína",4],["Carboidrato",4],["Gordura",9]];
 $("mrows").innerHTML=MAC.map(([n],i)=>`<p style="margin:14px 0 0"><strong>${n}</strong> <span class="mut" id="mk${i}"></span></p><div class="row"><div><label for="mg${i}">Gramas</label><input id="mg${i}" type="number" inputmode="decimal" step="any"></div><div><label for="mpc${i}">%</label><input id="mpc${i}" type="number" inputmode="decimal" step="any"></div></div>`).join("");
@@ -402,7 +451,7 @@ $("mform").onsubmit=e=>{e.preventDefault();const g=grams3(),p={...S.profile,macr
 $("mauto").onclick=()=>{if(adjust(S.profile)<0&&S.profile.weight/(S.profile.height/100)**2<18.5){$("merr").textContent="Revise o objetivo no perfil antes de voltar ao automático.";return}setMacros(null)};
 $("mback").onclick=()=>show("diary");
 // ---------- evolução do peso ----------
-S.weights||={};
+S.weights||={};S.split||={};
 const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
 const brDate=k=>k.split("-").reverse().join("/");
 const kg=n=>n.toLocaleString("pt-BR",{maximumFractionDigits:1})+" kg";
@@ -435,15 +484,17 @@ S.settings||={theme:"auto",name:""};
 function applyTheme(){const t=S.settings.theme;if(t==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;const c=document.querySelector('meta[name="theme-color"]');if(c)c.content=getComputedStyle(document.body).backgroundColor}
 function greet(){const n=(S.settings.name||"").trim();$("hello").textContent=n?`Olá, ${n}`:"";$("hello").hidden=!n||S.settings.hello===false}
 applyTheme();greet();
-$("cfgbtn").onclick=()=>{$("uname").value=S.settings.name;$("showhello").checked=S.settings.hello!==false;$("theme").value=S.settings.theme;$("cfgmsg").textContent="";$("backup").value="";$("wipeconfirm").hidden=true;
- $("cfggoal").textContent=S.profile?`Meta atual: ${targets(S.profile).kcal} kcal por dia`:"Preencha o perfil para calcular a meta.";document.querySelectorAll("#config details").forEach(d=>d.open=false);show("config")};
+$("cfgbtn").onclick=()=>{$("uname").value=S.settings.name;$("showhello").checked=S.settings.hello!==false;$("theme").value=S.settings.theme;$("calmode").value=S.settings.cal||"today";$("cfgmsg").textContent="";$("backup").value="";$("wipeconfirm").hidden=true;
+ $("cfggoal").textContent=S.profile?`Meta atual: ${targets(S.profile).kcal} kcal por dia`:"Preencha o perfil para calcular a meta.";document.querySelectorAll("#perfilcfg details").forEach(d=>d.open=false);show("config")};
 $("uname").oninput=()=>{S.settings.name=$("uname").value.slice(0,30);save();greet()};
 $("showhello").onchange=()=>{S.settings.hello=$("showhello").checked;save();greet()};
 $("theme").onchange=()=>{S.settings.theme=$("theme").value;save();applyTheme()};
 const home=()=>{if(S.profile){render();show("diary")}else{macroPreview();show("profile")}};
 $("cfgback").onclick=home;
+$("perfbtn").onclick=()=>show("perfilcfg");$("perfback").onclick=()=>$("cfgbtn").onclick();
+$("calmode").onchange=()=>{S.settings.cal=$("calmode").value;save()};
 $("homebtn").onclick=()=>{day=new Date();moving=null;if(!S.profile&&!user){show("welcome");return}home()};
-$("cfgprofile").onclick=()=>{if(S.profile)$("edit").onclick();else home()};
+$("cfgprofile").onclick=()=>{if(S.profile)editProfile();else home()};
 $("cfgmacros").onclick=()=>{if(!S.profile){home();return}const t=targets(S.profile);[t.prot,t.carb,t.fat].forEach((x,i)=>$("mg"+i).value=x);fromGrams();show("macroed")};
 $("bexport").onclick=async()=>{$("backup").value=JSON.stringify(S);$("backup").select();
  try{await navigator.clipboard.writeText($("backup").value);$("cfgmsg").textContent="Backup copiado. Cole em um lugar seguro."}catch(e){$("cfgmsg").textContent="Selecione o texto e copie manualmente."}};
@@ -452,7 +503,180 @@ $("bimport").onclick=()=>{try{const d=JSON.parse($("backup").value,(k,v)=>typeof
  catch(e){$("cfgmsg").textContent="Não consegui restaurar. Cole o texto completo do backup."}};
 $("wipe").onclick=()=>$("wipeconfirm").hidden=false;$("wipeno").onclick=()=>$("wipeconfirm").hidden=true;
 // tocar de novo no ícone fecha a tela
-for(const[btn,view]of[["cfgbtn","config"],["calcbtn","calc"],["weightbtn","pesos"]]){const open=$(btn).onclick;$(btn).onclick=()=>$(view).hidden?open():home()}
+for(const[btn,view]of[["cfgbtn","config"],["weightbtn","pesos"]]){const open=$(btn).onclick;$(btn).onclick=()=>$(view).hidden?open():home()}
+// ---------- código de barras (dados: Open Food Facts) ----------
+const ZXING={src:"https://cdn.jsdelivr.net/npm/@zxing/browser@0.2.1/umd/zxing-browser.min.js",sri:"sha384-HRtzk9lZgkbSgvUyQrnfC/GxiXZgwaNyD7hC9wcXlsBpDhkS80ISl73juef2FRuf"};
+function scanSay(t){$("scanmsg").textContent=t}
+function stopCam(){camStop?.();camStop=null;$("camera").hidden=true}
+function resetScan(){scanGen++;stopCam();scanSay("");$("code").value=""}
+// dígito verificador, para descartar leituras erradas da câmera
+const validEan=c=>/^(\d{8}|\d{12,13})$/.test(c)&&[...c].reverse().reduce((s,d,i)=>s+d*(i%2?3:1),0)%10===0;
+async function fetchProduct(code){
+ if(window.claude)return{status:1,product:{product_name:"Produto de exemplo (demonstração)",serving_quantity:200,nutriments:{"energy-kcal_100g":60,proteins_100g:3,carbohydrates_100g:4.7,fat_100g:3.2}}};
+ const res=await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_pt,brands,serving_quantity,nutriments`,{signal:AbortSignal.timeout(10000)});
+ if(res.status===404)return{status:0};if(!res.ok)throw{status:res.status};return res.json()}
+function productForm(code,p){closeCustom();$("qty").hidden=true;$("results").hidden=true;
+ const d=$("custom").parentNode;d.open=true;let serving=0;
+ if(p){const n=p.nutriments||{},num=k=>{const v=n[k]===""||n[k]==null?NaN:Number(n[k]);return v>=0?Math.round(v*10)/10:""};
+  const brand=String(p.brands||"").split(",")[0].trim();let name=String(p.product_name_pt||p.product_name||"").trim();
+  if(brand&&!norm(name).includes(norm(brand)))name=name?`${name} (${brand})`:brand;
+  $("cn").value=name.replace(/[<>"]/g,"").replace(/\s+/g," ").slice(0,80);
+  let kcal=num("energy-kcal_100g");if(kcal===""&&num("energy_100g")!=="")kcal=Math.round(num("energy_100g")/4.184);
+  manualKcal=true;$("ck").value=kcal;$("cp").value=num("proteins_100g");$("cc").value=num("carbohydrates_100g");$("cf").value=num("fat_100g");
+  const s=Number(p.serving_quantity);if(s>0&&s<=2000)serving=Math.round(s*10)/10}
+ $("cg").value=100;scanned={code,serving};
+ const note=$("offnote");note.hidden=false;
+ note.innerHTML=p?`Dados da <a href="https://world.openfoodfacts.org/product/${code}" target="_blank" rel="noopener">Open Food Facts</a> (licença ODbL), enviados por voluntários. <strong>Confira com o rótulo</strong> antes de salvar. Valores por 100 g ou ml.${serving?` Porção do rótulo: ${String(serving).replace(".",",")} g ou ml.`:""}`:`Código ${code}. Preencha com os dados do rótulo; o produto fica salvo com este código.`;
+ scrollTo(0,0)}
+async function lookup(code){const gen=++scanGen;stopCam();closeCustom();
+ code=String(code).replace(/\D/g,"");if(!/^\d{8,14}$/.test(code)){scanSay("Digite o código com 8 a 14 números.");return}
+ const mine=S.custom.find(f=>f[6]===code);if(mine){pick(mine);scanSay("Produto já salvo nos seus alimentos.");return}
+ scanSay("Buscando o produto…");
+ try{const j=await fetchProduct(code);if(gen!==scanGen)return;
+  if(j.status===1&&j.product){productForm(code,j.product);const gaps=["ck","cp","cc","cf","cn"].some(i=>$(i).value==="");
+   scanSay(window.claude?"Prévia: aqui no Claude não há câmera nem consulta à base. Este é um produto de exemplo.":gaps?"Produto encontrado, mas faltam dados. Complete pelo rótulo.":"Produto encontrado. Confira e toque em salvar.")}
+  else{productForm(code,null);scanSay("Produto não encontrado na base. Cadastre pelo rótulo.")}}
+ catch(e){if(gen!==scanGen)return;if(e?.status===429){scanSay("Muitas buscas seguidas. Espere um minuto e tente de novo.");return}
+  productForm(code,null);scanSay("Não consegui consultar a base. Verifique a internet ou cadastre pelo rótulo.")}}
+const loadZxing=()=>window.ZXingBrowser?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src=ZXING.src;s.integrity=ZXING.sri;s.crossOrigin="anonymous";s.onload=ok;s.onerror=()=>{s.remove();no(new Error("zxing"))};document.head.append(s)});
+async function webScan(){const gen=++scanGen;stopCam();
+ if(!navigator.mediaDevices?.getUserMedia){scanSay("A câmera não está disponível aqui. Digite o código.");return}
+ $("camera").hidden=false;scanSay("Abrindo a câmera…");
+ const video=$("video"),setup={video:{facingMode:"environment"},audio:false};
+ const found=c=>{if(gen!==scanGen||!validEan(c))return false;lookup(c);return true};
+ try{const native=window.BarcodeDetector&&(await BarcodeDetector.getSupportedFormats().catch(()=>[])).includes("ean_13");
+  if(native){const detector=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e"]}),stream=await navigator.mediaDevices.getUserMedia(setup);
+   let on=true;const stop=()=>{on=false;stream.getTracks().forEach(t=>t.stop());video.srcObject=null};
+   if(gen!==scanGen){stop();return}camStop=stop;video.srcObject=stream;await video.play();
+   const tick=async()=>{if(!on)return;const list=await detector.detect(video).catch(()=>[]);if(on&&!list.some(x=>found(x.rawValue)))setTimeout(tick,200)};tick()}
+  else{await loadZxing();if(gen!==scanGen)return;
+   const controls=await new ZXingBrowser.BrowserMultiFormatOneDReader().decodeFromConstraints(setup,video,res=>{if(res)found(res.getText())});
+   if(gen!==scanGen){controls.stop();return}camStop=()=>controls.stop()}
+  if(gen===scanGen)scanSay("")}
+ catch(e){if(gen!==scanGen)return;stopCam();scanSay(e?.name==="NotAllowedError"?"Permissão da câmera negada. Libere nas configurações do navegador ou digite o código.":"Não consegui usar a câmera. Digite o código.")}}
+async function appScan(){const gen=++scanGen;scanSay("");
+ try{const{available}=await plugin("BarcodeScanner","isGoogleBarcodeScannerModuleAvailable");
+  if(!available){await plugin("BarcodeScanner","installGoogleBarcodeScannerModule");scanSay("O Google está instalando o leitor. Aguarde um instante e toque de novo.");return}
+  const res=await plugin("BarcodeScanner","scan",{formats:["EAN_13","EAN_8","UPC_A","UPC_E"]});const c=res?.barcodes?.[0]?.rawValue;if(c&&gen===scanGen)lookup(c)}
+ catch(e){if(gen===scanGen&&!/cancel/i.test(e?.message||""))scanSay("Não consegui abrir o leitor. Tente de novo ou digite o código.")}}
+$("scanbtn").onclick=()=>{if(window.claude)lookup("7890000000000");else if(isApp())appScan();else webScan()};
+$("scanstop").onclick=()=>{scanGen++;stopCam();scanSay("")};
+$("codeform").onsubmit=e=>{e.preventDefault();lookup($("code").value)};
+$("custom").parentNode.addEventListener("toggle",e=>{if(!e.target.open&&scanned){closeCustom();$("results").hidden=false;search()}});
+addEventListener("visibilitychange",()=>{if(document.hidden&&camStop){scanGen++;stopCam();scanSay("")}});
+// ---------- divisão de treino ----------
+const WEEK=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+const MODELS=[["ABC",[["A · Peito e tríceps",[1]],["B · Costas e bíceps",[3]],["C · Pernas e ombros",[5]]]],
+ ["Superior e inferior",[["Superior A",[1]],["Inferior A",[2]],["Superior B",[4]],["Inferior B",[5]]]],
+ ["Push, pull e pernas",[["Push · Peito, ombros e tríceps",[1,4]],["Pull · Costas e bíceps",[2,5]],["Pernas",[3,6]]]],
+ ["Corpo todo",[["Corpo todo",[1,3,5]]]]];
+let editing=null;
+const workouts=()=>Object.entries(S.split||={}).sort((a,b)=>a[1].o-b[1].o||a[0].localeCompare(b[0]));
+const newId=n=>Date.now().toString(36)+n+Math.random().toString(36).slice(2,5);
+function splitView(){const list=workouts(),today=new Date().getDay(),now=list.filter(([,w])=>w.d.includes(today));editing=null;
+ $("splitform").hidden=true;$("splitnew").hidden=false;$("splitstart").hidden=!!list.length;
+ $("splittoday").hidden=!list.length;$("splittoday").innerHTML=now.length?`Hoje: <strong>${now.map(([,w])=>esc(w.n)).join(" + ")}</strong>`:`<span class="mut">Nenhum treino marcado para hoje.</span>`;
+ $("splitlist").innerHTML=list.map(([id,w])=>`<div class="card"><div class="row"><div><h2>${esc(w.n)}</h2><span class="mut">${w.d.length?w.d.map(d=>WEEK[d]).join(" · "):"Sem dia fixo"}</span></div><button type="button" data-edit="${esc(id)}" aria-label="Editar ${esc(w.n)}">Editar</button></div>${w.e?`<pre>${esc(w.e)}</pre>`:""}</div>`).join("")}
+function editWorkout(id){const w=id?S.split[id]:{n:"",d:[],e:""};if(!w)return;editing=id;
+ $("splittitle").textContent=id?"Editar treino":"Novo treino";$("spname").value=w.n;$("spex").value=w.e;$("sperr").textContent="";
+ [...$("spdays").children].forEach((b,d)=>b.setAttribute("aria-pressed",w.d.includes(d)));
+ $("spdel").hidden=!id;$("spdel").textContent="Excluir treino";
+ $("splitform").hidden=false;$("splitlist").innerHTML="";$("splitnew").hidden=true;$("splitstart").hidden=true;$("splittoday").hidden=true;scrollTo(0,0)}
+$("spdays").replaceChildren(...WEEK.map(n=>{const b=document.createElement("button");b.type="button";b.textContent=n;b.onclick=()=>b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");return b}));
+$("splitmodels").replaceChildren(...MODELS.map(([name,items])=>{const b=document.createElement("button");b.type="button";b.className="wide";b.textContent=name;
+ b.onclick=()=>{items.forEach(([n,d],i)=>S.split[newId(i)]={n,d:[...d],e:"",o:i});save();splitView()};return b}));
+$("splitform").onsubmit=e=>{e.preventDefault();const n=$("spname").value.trim();if(!n){$("sperr").textContent="Dê um nome ao treino.";return}
+ const d=[...$("spdays").children].map((b,i)=>b.getAttribute("aria-pressed")==="true"?i:-1).filter(i=>i>=0);
+ const id=editing||newId(0),o=S.split[id]?.o??Math.max(-1,...workouts().map(([,w])=>w.o))+1;
+ S.split[id]={n,d,e:$("spex").value.trim(),o};save();splitView()};
+$("spdel").onclick=()=>{if($("spdel").textContent!=="Toque de novo para excluir"){$("spdel").textContent="Toque de novo para excluir";return}delete S.split[editing];save();splitView()};
+$("splitlist").onclick=e=>{const b=e.target.closest("[data-edit]");if(b)editWorkout(b.dataset.edit)};
+$("splitnew").onclick=()=>editWorkout(null);$("spcancel").onclick=splitView;
+$("splitbtn").onclick=()=>{splitView();show("treino")};$("splitback").onclick=()=>$("cfgbtn").onclick();
+// ---------- versão (ajuda a distinguir o app do atalho do site) ----------
+(async()=>{let t;
+ if(window.Capacitor?.isNativePlatform?.()){t="App Android (APK)";try{const i=await window.Capacitor.nativePromise("App","getInfo",{});t+=` · versão ${i.version} · ${i.id}`}catch(e){}}
+ else if(window.claude)t="Prévia no Claude";
+ else t=matchMedia("(display-mode: standalone)").matches?"Site instalado pelo navegador (não é o APK)":"Site no navegador";
+ $("verinfo").textContent=t})();
+// ---------- exportar refeições ----------
+let picked=new Set();
+const expKey=()=>$("expdate").value.split("-").map(Number).join("-");
+const macrosOf=a=>a.reduce((o,i)=>{for(let n=0;n<4;n++)o[n]+=i.f[n+1]*i.g/100;return o},[0,0,0,0]);
+const macroText=m=>`P ${r(m[1])} g · C ${r(m[2])} g · G ${r(m[3])} g`;
+const amount=i=>i.u?`${String(i.u[0]).replace(".",",")} ${plural(i.u[0],i.u[1])} (${i.g} g)`:`${String(i.g).replace(".",",")} g`;
+function dayMeals(){const list=S.days[expKey()]||[];return S.meals.map((name,m)=>({name,m,items:list.filter(i=>i.m===m)})).filter(x=>x.items.length)}
+const chosen=()=>dayMeals().filter(x=>picked.has(x.m));
+function exportList(all){const meals=dayMeals();if(all)picked=new Set(meals.map(x=>x.m));
+ $("explist").innerHTML=meals.length?`<label class="check"><input type="checkbox" id="expall">Selecionar o dia todo</label>`+meals.map(x=>`<label class="check meal"><input type="checkbox" data-meal="${x.m}"${picked.has(x.m)?" checked":""}>${esc(x.name)}<span class="mut">${r(macrosOf(x.items)[0])} kcal</span></label><p class="mut">${x.items.map(i=>esc(i.f[0])).join("; ")}</p>`).join(""):`<p class="mut">Nenhum alimento registrado neste dia.</p>`;
+ if(meals.length)$("expall").checked=meals.every(x=>picked.has(x.m));
+ $("expopts").hidden=!meals.length;exportPreview()}
+const expTitle=()=>{const n=(S.settings.name||"").trim();return`Refeições de ${brDate($("expdate").value)}${n?` · ${n}`:""}`};
+function exportText(){const full=$("expmac").checked,meals=chosen(),out=[`*${expTitle()}*`];
+ for(const x of meals){out.push("",`*${x.name}*`+(full?` (${r(macrosOf(x.items)[0])} kcal)`:""));
+  for(const i of x.items){out.push(`• ${i.f[0]}: ${amount(i)}`+(full?`, ${r(i.f[1]*i.g/100)} kcal`:""));if(full)out.push(`   ${macroText(macrosOf([i]))}`)}}
+ if(full){const t=macrosOf(meals.flatMap(x=>x.items));out.push("",`*Total: ${r(t[0])} kcal*`,macroText(t))}
+ out.push("","Feito no kals");return out.join("\n")}
+function exportPreview(){const none=!chosen().length;$("expprev").textContent=none?"Selecione ao menos uma refeição.":exportText();["pdfsend","pdfsave","txtsend","txtcopy"].forEach(i=>$(i).disabled=none);$("expmsg").textContent=""}
+// PDF A4 simples, com as fontes padrão (Helvetica)
+function makePdf(){const full=$("expmac").checked,meals=chosen(),pages=[];let ops,y;
+ const ctx=document.createElement("canvas").getContext("2d");
+ const wrap=(t,size,max)=>{ctx.font=`${size}px Helvetica,Arial,sans-serif`;const out=[];let line="";
+  for(let w of String(t).split(/\s+/)){const test=line?line+" "+w:w;if(ctx.measureText(test).width<=max){line=test;continue}if(line)out.push(line);
+   while(ctx.measureText(w).width>max){let n=w.length-1;while(n>1&&ctx.measureText(w.slice(0,n)).width>max)n--;out.push(w.slice(0,n));w=w.slice(n)}line=w}
+  out.push(line);return out};
+ const WIN={"•":149,"–":150,"—":151,"‘":145,"’":146,"“":147,"”":148,"…":133,"€":128};
+ const enc=t=>[...String(t)].map(c=>{const n=WIN[c]??c.codePointAt(0);if(n>255||n<32)return"?";const s=String.fromCharCode(n);return"()\\".includes(s)?"\\"+s:s}).join("");
+ const text=(t,x,yy,size,bold,gray=0)=>ops.push(`BT /F${bold?2:1} ${size} Tf ${gray} g ${x.toFixed(1)} ${yy} Td (${enc(t)}) Tj ET`);
+ // largura exata de "123 kcal" para alinhar à direita
+ const right=(t,yy,size,bold)=>{const w=[...t].reduce((s,c)=>s+({" ":278,k:bold?556:500,c:bold?556:500,a:556,l:bold?278:222}[c]??556),0)*size/1000;text(t,545-w,yy,size,bold)};
+ const rule=(yy,w)=>ops.push(`${w>1?0:.8} G ${w} w 50 ${yy} m 545 ${yy} l S`);
+ const page=()=>{ops=[];pages.push(ops);y=790};
+ const room=h=>{if(y-h<60)page()};
+ page();text("kals",50,y,26,true);y-=24;for(const l of wrap(expTitle(),12,495)){text(l,50,y,12,false,.35);y-=16}y-=2;rule(y,1.5);y-=30;
+ for(const x of meals){room(70);text(wrap(x.name,14,380)[0],50,y,14,true);if(full)right(`${r(macrosOf(x.items)[0])} kcal`,y,12,true);y-=9;rule(y,.6);y-=18;
+  for(const i of x.items){const names=wrap(i.f[0],11,390);room(names.length*14+22);
+   if(full)right(`${r(i.f[1]*i.g/100)} kcal`,y,11,false);for(const l of names){text(l,50,y,11,false);y-=14}
+   text(amount(i)+(full?`  ·  ${macroText(macrosOf([i]))}`:""),50,y,9,false,.45);y-=21}
+  y-=12}
+ if(full){const t=macrosOf(meals.flatMap(x=>x.items));room(60);rule(y+8,1.5);y-=14;text("Total",50,y,14,true);right(`${r(t[0])} kcal`,y,14,true);y-=18;text(macroText(t),50,y,10,false,.35)}
+ pages.forEach((p,n)=>{ops=p;text("Feito no kals",50,32,8,false,.55);if(pages.length>1)text(`${n+1} / ${pages.length}`,520,32,8,false,.55)});
+ const objs=["<< /Type /Catalog /Pages 2 0 R >>",`<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_,n)=>`${5+n*2} 0 R`).join(" ")}] >>`,
+  ...["Helvetica","Helvetica-Bold"].map(f=>`<< /Type /Font /Subtype /Type1 /BaseFont /${f} /Encoding /WinAnsiEncoding >>`)];
+ pages.forEach((p,n)=>{const s=p.join("\n");objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6+n*2} 0 R >>`,`<< /Length ${s.length} >>\nstream\n${s}\nendstream`)});
+ let doc="%PDF-1.4\n";const at=objs.map((o,n)=>{const p=doc.length;doc+=`${n+1} 0 obj\n${o}\nendobj\n`;return p});
+ const xref=doc.length;doc+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n${at.map(p=>String(p).padStart(10,"0")+" 00000 n \n").join("")}trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+ return Uint8Array.from(doc,c=>c.charCodeAt(0))}
+const isApp=()=>!!window.Capacitor?.isNativePlatform?.();
+const pdfName=()=>`kals-refeicoes-${$("expdate").value}.pdf`;
+const pdfFile=()=>new File([makePdf()],pdfName(),{type:"application/pdf"});
+let downloads=null;window.claude?.use?.("downloads").then(d=>downloads=d).catch(()=>{});
+const expSay=t=>$("expmsg").textContent=t;
+const canceled=e=>e?.name==="AbortError"||e?.code==="declined"||/cancel/i.test(e?.message||"");
+const plugin=(p,m,o)=>window.Capacitor.nativePromise(p,m,o);
+$("pdfsend").onclick=async()=>{expSay("");try{
+ if(isApp()){const data=btoa(Array.from(makePdf(),b=>String.fromCharCode(b)).join(""));
+  const{uri}=await plugin("Filesystem","writeFile",{path:pdfName(),data,directory:"CACHE"});await plugin("Share","share",{title:expTitle(),files:[uri],dialogTitle:"Enviar PDF"})}
+ else await navigator.share({files:[pdfFile()],title:expTitle()})}
+ catch(e){if(!canceled(e))expSay(isApp()?"Não consegui enviar o PDF.":"Não consegui enviar. Use Baixar PDF.")}};
+$("pdfsave").onclick=async()=>{expSay("");try{
+ if(window.claude){if(!downloads){expSay("O download não está disponível nesta visualização.");return}await downloads.save({filename:pdfName(),data:new Blob([makePdf()])})}
+ else{const a=document.createElement("a"),f=pdfFile();a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+ expSay("PDF gerado.")}catch(e){if(!canceled(e))expSay(e?.code==="host_unavailable"?"Este aplicativo não salva arquivos daqui. Abra no navegador ou no computador.":"Não consegui baixar o PDF.")}};
+$("txtcopy").onclick=async()=>{try{await navigator.clipboard.writeText(exportText());expSay("Texto copiado.")}
+ catch(e){const s=getSelection(),g=document.createRange();g.selectNodeContents($("expprev"));s.removeAllRanges();s.addRange(g);expSay(document.execCommand("copy")?"Texto copiado.":"Selecione o texto e copie manualmente.")}};
+$("txtsend").onclick=async()=>{expSay("");try{if(isApp())await plugin("Share","share",{title:expTitle(),text:exportText(),dialogTitle:"Enviar refeições"});else await navigator.share({text:exportText()})}
+ catch(e){if(!canceled(e))expSay("Não consegui abrir o compartilhamento. Use Copiar texto.")}};
+function openExport(){$("expdate").max=iso(new Date());$("expdate").value=iso(day>new Date()?new Date():day);
+ const share=isApp()||(!window.claude&&!!navigator.share);$("txtsend").hidden=!share;
+ $("pdfsend").hidden=!(isApp()||(!window.claude&&!!navigator.canShare?.({files:[new File([""],"a.pdf",{type:"application/pdf"})]})));
+ $("pdfsave").hidden=isApp();$("pdfsave").classList.toggle("pri",$("pdfsend").hidden);
+ show("exportar");exportList(true)}
+$("expbtn").onclick=openExport;$("expback").onclick=()=>$("cfgbtn").onclick();
+$("expdate").onchange=()=>{if(!$("expdate").value)$("expdate").value=iso(new Date());exportList(true)};
+$("explist").onchange=e=>{if(e.target.id==="expall")picked=new Set(e.target.checked?dayMeals().map(x=>x.m):[]);
+ else{const m=+e.target.dataset.meal;e.target.checked?picked.add(m):picked.delete(m)}exportList()};
+$("expmac").onchange=exportPreview;
 // ---------- conta Google e sincronização ----------
 const FB={apiKey:"AIzaSyAh2ZGw_gX1CEsA5fLcBI0VRuhJcA0MSfg",authDomain:"kals-73f9e.firebaseapp.com",projectId:"kals-73f9e",storageBucket:"kals-73f9e.firebasestorage.app",messagingSenderId:"550902233484",appId:"1:550902233484:web:ab1587051d7d07d8b3fea9"};
 const SDK="https://www.gstatic.com/firebasejs/13.4.0/firebase-";
@@ -460,14 +684,14 @@ const MEALS=["Café da manhã","Almoço","Lanche","Jantar"];
 let fb=null,user=null,unsub=null,remote=null,busy=false,halted=false,gen=0,timer=null,snapWiped=null,sync={uid:null,base:null,wiped:null};
 try{const s=JSON.parse(localStorage.getItem("kals-sync"));if(s&&localStorage.getItem("prato"))sync=s}catch(e){}
 const keepSync=()=>{try{localStorage.setItem("kals-sync",JSON.stringify(sync))}catch(e){}};
-const blank=()=>({profile:null,days:{},custom:[],goals:{},meals:MEALS.slice(),fav:[],extra:{},weights:{},settings:{theme:"auto",name:""}});
+const blank=()=>({profile:null,days:{},custom:[],goals:{},meals:MEALS.slice(),fav:[],extra:{},weights:{},split:{},settings:{theme:"auto",name:""}});
 // o estado vira pares chave/texto, para juntar mudanças item por item
 function flat(s){const o={},J=JSON.stringify;if(s.profile)o.profile=J(s.profile);o.custom=J(s.custom||[]);o.fav=J(s.fav||[]);
  (s.meals||[]).forEach((n,i)=>o["meal:"+i]=J(n));
- for(const[p,m]of[["d:",s.days],["g:",s.goals],["x:",s.extra],["w:",s.weights],["s:",s.settings]])for(const k in m||{})if(m[k]!==undefined)o[p+k]=J(m[k]);return o}
+ for(const[p,m]of[["d:",s.days],["g:",s.goals],["x:",s.extra],["w:",s.weights],["t:",s.split],["s:",s.settings]])for(const k in m||{})if(m[k]!==undefined)o[p+k]=J(m[k]);return o}
 function unflat(o){const s=blank();s.meals=[];s.settings={theme:"auto",name:""};
  for(const k in o){const v=JSON.parse(o[k]),i=k.indexOf(":"),p=k.slice(0,i),n=k.slice(i+1);
-  if(i<0)s[k]=v;else if(p==="meal")s.meals[+n]=v;else({d:s.days,g:s.goals,x:s.extra,w:s.weights,s:s.settings})[p][n]=v}
+  if(i<0)s[k]=v;else if(p==="meal")s.meals[+n]=v;else({d:s.days,g:s.goals,x:s.extra,w:s.weights,t:s.split,s:s.settings})[p][n]=v}
  for(let i=0;i<Math.max(4,s.meals.length);i++)s.meals[i]??=MEALS[i]||"Refeição";return s}
 const union=(a,b)=>[...new Set([...JSON.parse(a),...JSON.parse(b)].map(x=>JSON.stringify(x)))].map(x=>JSON.parse(x));
 function merge(base,local,rem,first){const o={};
@@ -490,8 +714,8 @@ function refresh(){applyTheme();greet();
  if(document.activeElement?.closest?.("#meals"))return;
  if(!$("diary").hidden){S.profile?render():home()}
  else if(!$("profile").hidden){if(S.profile&&!$("age").value){render();show("diary")}}
- else if(!$("cal").hidden)calendar();else if(!$("pesos").hidden)weightView();else if(!$("add").hidden&&!$("results").hidden)search();
- else if(!$("config").hidden){if(document.activeElement!==$("uname"))$("uname").value=S.settings.name||"";$("showhello").checked=S.settings.hello!==false;$("theme").value=S.settings.theme;
+ else if(!$("cal").hidden)calendar();else if(!$("treino").hidden){if($("splitform").hidden)splitView()}else if(!$("exportar").hidden)exportList();else if(!$("pesos").hidden)weightView();else if(!$("add").hidden&&!$("results").hidden)search();
+ else if(!$("config").hidden||!$("perfilcfg").hidden){$("calmode").value=S.settings.cal||"today";if(document.activeElement!==$("uname"))$("uname").value=S.settings.name||"";$("showhello").checked=S.settings.hello!==false;$("theme").value=S.settings.theme;
   $("cfggoal").textContent=S.profile?`Meta atual: ${targets(S.profile).kcal} kcal por dia`:"Preencha o perfil para calcular a meta."}}
 const status=t=>{$("syncmsg").textContent=t;if(!$("welcome").hidden&&t)$("wmsg").textContent=t};
 const canLogin=on=>{$("login").disabled=$("wlogin").disabled=!on};
