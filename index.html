@@ -106,6 +106,7 @@ svg{flex:none}
 .mac{margin:6px 0 8px}
 .item{padding:10px 0;min-height:60px}.item .name{min-height:0;font-weight:500}.item .mut{margin-top:2px}
 .item [data-del],.item [data-wdel]{border:0;color:var(--mut);width:40px;min-height:40px;padding:0;display:grid;place-items:center;flex:none}
+.item [data-del].arm,.item [data-wdel].arm{width:auto;padding:0 12px;border:1px solid var(--fg);color:var(--fg);font-size:13px;font-weight:600;white-space:nowrap}
 #newmeal{background:transparent!important;border:1px dashed var(--line);color:var(--mut)}
 /* adicionar alimento */
 .food{margin:0;border-top:1px solid var(--line)}.food:first-child{border-top:0}
@@ -350,6 +351,7 @@ $("mprevb").onclick=()=>{month.setMonth(month.getMonth()-1);calendar()};
 $("mnext").onclick=()=>{month.setMonth(month.getMonth()+1);calendar()};
 $("grid").onclick=e=>{const b=e.target.closest("button");if(!b)return;day=new Date(month.getFullYear(),month.getMonth(),+b.dataset.day);render();show("diary")};
 $("calclose").onclick=()=>show("diary");
+let armed=null,armT=0,wArmed=null,wArmT=0; // exclusões pendentes de confirmação
 function render(){
  const t=goalFor(key(day)),list=S.days[key(day)]||[];
  const sum=a=>a.reduce((o,i)=>{const k=i.g/100;o[0]+=i.f[1]*k;o[1]+=i.f[2]*k;o[2]+=i.f[3]*k;o[3]+=i.f[4]*k;return o},[0,0,0,0]);
@@ -366,7 +368,7 @@ function render(){
  $("meals").innerHTML=S.meals.map((name,m)=>{if(!shown(m,key(day)))return"";const n=esc(name);const items=list.map((i,x)=>[i,x]).filter(a=>a[0].m===m);
  const t=sum(items.map(a=>a[0]));
  return`<section class="card"><div class="row"><div><h2><button type="button" class="name" data-ren="${m}" aria-label="Renomear ${n}">${n}</button></h2><span class="mut">${r(t[0])} kcal</span></div><button class="pri" data-add="${m}" aria-label="Adicionar em ${n}">+ Adicionar</button></div>`+(items.length?`<p class="mut mac">Proteína ${r(t[1])} g · Carbo ${r(t[2])} g · Gordura ${r(t[3])} g</p>`:"")+
- items.map(([i,x])=>`<div class="item"><div><button type="button" class="name" data-open="${x}" aria-label="Editar ${esc(i.f[0])}">${esc(i.f[0])}</button><div class="mut">${i.u?`${i.u[0]} ${plural(i.u[0],i.u[1])} · `:""}${i.g} g · ${r(i.f[1]*i.g/100)} kcal</div></div><div style="display:flex;gap:6px"><button type="button" data-del="${x}" aria-label="Remover ${esc(i.f[0])}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div></div>`+``).join("")+``+(m>3&&!used(m)?`<button type="button" class="wide" data-rm="${m}">Remover este bloco</button>`:"")+`</section>`}).join("");
+ items.map(([i,x])=>`<div class="item"><div><button type="button" class="name" data-open="${x}" aria-label="Editar ${esc(i.f[0])}">${esc(i.f[0])}</button><div class="mut">${i.u?`${i.u[0]} ${plural(i.u[0],i.u[1])} · `:""}${i.g} g · ${r(i.f[1]*i.g/100)} kcal</div></div><div style="display:flex;gap:6px"><button type="button" data-del="${x}"${armed===key(day)+":"+x?' class="arm" aria-label="Confirmar a exclusão de '+esc(i.f[0])+'"':' aria-label="Remover '+esc(i.f[0])+'"'}>${armed===key(day)+":"+x?"Excluir?":`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>`}</button></div></div>`+``).join("")+``+(m>3&&!used(m)?`<button type="button" class="wide" data-rm="${m}">Remover este bloco</button>`:"")+`</section>`}).join("");
 }
 // anel das calorias: meta e consumido ao lado, restante no centro
 function pie(eaten,goal){const p=goal>0?Math.min(1,eaten/goal):0,over=eaten>goal,C=2*Math.PI*52;
@@ -406,14 +408,17 @@ $("fooddel").onclick=()=>{const f=food;if(!S.custom.includes(f))return;
  $("qty").hidden=true;$("results").hidden=false;$("scanmsg").textContent="Alimento excluído.";search()};
 $("q").oninput=()=>{$("qty").hidden=true;$("results").hidden=false;search()};
 $("grams").oninput=preview;$("um").onchange=setMeasure;
-$("meals").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+$("meals").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(armed&&b.dataset.del===undefined){armed=null;clearTimeout(armT)}
  if(b.dataset.add!==undefined){meal=+b.dataset.add;$("addTitle").textContent=S.meals[meal];$("q").value="";$("grams").value=100;$("q").oninput();show("add")}
  else if(b.dataset.open!==undefined){openEntry(S.days[key(day)][+b.dataset.open])}
  else if(b.dataset.ren!==undefined){const x=+b.dataset.ren,f=document.createElement("input");f.value=S.meals[x];f.maxLength=40;f.setAttribute("aria-label","Nome da refeição");
   let done=false;const end=ok=>{if(done)return;done=true;const v=f.value.trim();if(ok&&v){S.meals[x]=v;save()}render()};
   f.onkeydown=e=>{if(e.key==="Enter")end(true);if(e.key==="Escape")end(false)};f.onblur=()=>end(true);b.parentNode.replaceWith(f);f.focus();f.select()}
  else if(b.dataset.rm!==undefined){const k=key(day);S.extra[k]=(S.extra[k]||[]).filter(x=>x!==+b.dataset.rm);save();render()}
- else{S.days[key(day)].splice(+b.dataset.del,1);save();render()}};
+ else{const id=key(day)+":"+b.dataset.del;
+  // primeiro toque pede confirmação; o segundo exclui (some sozinho em 4 s)
+  if(armed!==id){armed=id;clearTimeout(armT);armT=setTimeout(()=>{armed=null;render()},4000);render();return}
+  armed=null;clearTimeout(armT);S.days[key(day)].splice(+b.dataset.del,1);save();render()}};
 const mealForm=open=>{$("mealform").hidden=!open;$("newmeal").hidden=open};
 $("newmeal").onclick=()=>mealForm(true);$("mealcancel").onclick=()=>mealForm(false);
 $("mealopts").replaceChildren(...["Café da manhã","Almoço","Lanche","Jantar"].map(base=>{const b=document.createElement("button");b.type="button";b.className="pri wide";b.textContent=base;
@@ -590,7 +595,7 @@ const kg=n=>n.toLocaleString("pt-BR",{maximumFractionDigits:3})+" kg";
 const diff=n=>{const v=Math.round(n*1000)/1000;return(v>0?"+":"")+kg(v)};
 function weightView(){
  const list=Object.entries(S.weights).sort((a,b)=>a[0].localeCompare(b[0]));
- $("wlist").innerHTML=list.slice().reverse().map(([k,w],i,a)=>`<div class="item"><div>${kg(w)}<div class="mut">${brDate(k)}${a[i+1]?` · ${diff(w-a[i+1][1])}`:""}</div></div><button type="button" data-wdel="${k}" aria-label="Remover peso de ${brDate(k)}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>`).join("");
+ $("wlist").innerHTML=list.slice().reverse().map(([k,w],i,a)=>`<div class="item"><div>${kg(w)}<div class="mut">${brDate(k)}${a[i+1]?` · ${diff(w-a[i+1][1])}`:""}</div></div><button type="button" data-wdel="${k}"${wArmed===k?' class="arm" aria-label="Confirmar a exclusão do peso de '+brDate(k)+'"':' aria-label="Remover peso de '+brDate(k)+'"'}>${wArmed===k?"Excluir?":`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>`}</button></div>`).join("");
  if(!list.length){$("wstats").innerHTML='<p class="mut c">Nenhum peso registrado ainda.</p>';$("wchart").innerHTML="";return}
  const first=list[0],last=list[list.length-1];
  $("wstats").innerHTML=`<div class="big">${kg(last[1])}</div><p class="c mut">${list.length>1?`${diff(last[1]-first[1])} desde ${brDate(first[0])}`:"Registre mais um dia para ver a evolução."}</p>`;
@@ -609,7 +614,12 @@ $("wform").onsubmit=e=>{e.preventDefault();const d=$("wdate").value,w=+$("wkg").
  if(!d||d>iso(new Date())){$("werr").textContent="Escolha uma data até hoje.";return}
  if(!(w>=35&&w<=300)){$("werr").textContent="Informe um peso entre 35 e 300 kg.";return}
  S.weights[d]=w;save();$("wkg").value="";$("werr").textContent="";weightView()};
-$("wlist").onclick=e=>{const b=e.target.closest("[data-wdel]");if(b){delete S.weights[b.dataset.wdel];save();weightView()}};
+$("wlist").onclick=e=>{const b=e.target.closest("[data-wdel]");
+ if(wArmed&&!(b&&b.dataset.wdel===wArmed)){wArmed=null;clearTimeout(wArmT);if(!b)weightView()}
+ if(b){const k=b.dataset.wdel;
+  // primeiro toque pede confirmação; o segundo exclui (some sozinho em 4 s)
+  if(wArmed!==k){wArmed=k;clearTimeout(wArmT);wArmT=setTimeout(()=>{wArmed=null;weightView()},4000);weightView();return}
+  wArmed=null;clearTimeout(wArmT);delete S.weights[k];save();weightView()}};
 $("wback").onclick=()=>{if(S.profile){render();show("diary")}else{macroPreview();show("profile")}};
 // ---------- configurações ----------
 S.settings||={theme:"auto",name:""};
