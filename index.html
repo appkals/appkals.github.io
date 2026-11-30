@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -129,6 +129,8 @@ header button,.name{border:0}
 #spdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}#spdays button{min-width:0;padding:0;font-size:12.5px}
 #mealopts .pri{background:var(--field);color:var(--fg);border-color:var(--line);margin-top:8px}
 #mprevb,#mnext{border:0;padding:0;width:44px;display:grid;place-items:center}#wform .pri{margin-top:14px!important}
+*{touch-action:pan-x pan-y}input[type=range]{touch-action:pan-y}
+.linkbtn{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:inherit;text-decoration:none;font-weight:500}#webmsg{margin-bottom:0;user-select:text}#webmsg:empty{margin:0}
 </style>
 </head>
 <body>
@@ -222,6 +224,7 @@ header button,.name{border:0}
 <label class="switch"><span>Gráfico circular<span>Mostra as calorias do dia em um anel</span></span><input type="checkbox" role="switch" id="piechk"></label></div>
 <div class="card"><h2>Treino e ferramentas</h2><button type="button" id="splitbtn" class="wide menu" style="margin-top:12px"><span><strong>Divisão de treino</strong><span class="mut">Dias, grupos e exercícios</span></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button><button type="button" id="calcopen" class="wide menu"><span><strong>Calculadoras</strong><span class="mut">Dieta, taxa basal e gordura corporal</span></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button></div>
 <div class="card"><h2>Refeições</h2><p class="mut">Envie o que você comeu em um dia, em PDF ou em texto.</p><button type="button" id="expbtn" class="wide">Exportar refeições</button></div>
+<div class="card"><h2>Versão web</h2><p class="mut">O kals no navegador: appkals.github.io</p><a class="linkbtn" id="webopen" href="https://appkals.github.io" target="_blank" rel="noopener">Abrir no navegador</a><button type="button" id="webshare" class="wide">Compartilhar link</button><p class="mut" id="webmsg" role="status"></p></div>
 <div class="card" id="installcard" hidden><h2>App no celular</h2><p class="mut">Instale o kals para abrir pela tela inicial. Ele se atualiza sozinho.</p><button type="button" id="install" class="pri wide">Instalar app</button></div>
 </section>
 
@@ -293,6 +296,8 @@ const UNITS=[
 const unitOf=f=>{if(f[5])return f[5];if(f[6])return null;const u=UNITS.find(u=>u[0].test(f[0]));return u?[u[1],u[2]]:null};
 const plural=(n,u)=>n<=1?u:u==="porção"?"porções":u.startsWith("colher")?u.replace("colher","colheres"):u+"s";
 const $=id=>document.getElementById(id);
+// o Safari ignora o viewport; o gesto de pinça é cancelado aqui
+document.addEventListener("gesturestart",e=>e.preventDefault());
 let S={profile:null,days:{},custom:[]};
 try{const s=JSON.parse(localStorage.getItem("prato"));if(s&&s.days)S=s}catch(e){}
 if(S.profile?.goal==="lose")Object.assign(S.profile,{goal:"custom",pct:20});
@@ -687,6 +692,12 @@ async function appScan(){const gen=++scanGen;scanSay("");
   if(!available){await plugin("BarcodeScanner","installGoogleBarcodeScannerModule");askCode("O Google está instalando o leitor. Aguarde um instante e toque de novo, ou digite o código.");return}
   const res=await plugin("BarcodeScanner","scan",{formats:["EAN_13","EAN_8","UPC_A","UPC_E"]});const c=res?.barcodes?.[0]?.rawValue;if(gen===scanGen){if(c)lookup(c);else askCode("Não conseguiu ler? Digite o código.")}}
  catch(e){if(gen===scanGen)askCode(/cancel/i.test(e?.message||"")?"Não conseguiu ler? Digite o código.":"Não consegui abrir o leitor. Tente de novo ou digite o código.")}}
+// compartilhar o endereço da versão web
+$("webshare").onclick=async()=>{const url=$("webopen").href,text="kals: contador de calorias e macros",say=t=>$("webmsg").textContent=t;say("");
+ try{if(isApp()){await plugin("Share","share",{title:"kals",text,url,dialogTitle:"Compartilhar o kals"});return}
+  if(navigator.share){await navigator.share({title:"kals",text,url});return}}catch(e){if(/cancel|abort/i.test(`${e?.name} ${e?.message}`))return}
+ try{await navigator.clipboard.writeText(url);say("Link copiado.")}catch(e){say(`Copie o link: ${url}`)}};
+$("cfgbtn").addEventListener("click",()=>$("webmsg").textContent="");
 $("scanbtn").onclick=()=>{$("codeform").hidden=true;if(window.claude)askCode("Prévia: aqui não há câmera. Digite 8 números quaisquer para ver um produto de exemplo.");else if(isApp())appScan();else webScan()};
 $("scanstop").onclick=()=>{scanGen++;stopCam();askCode("Digite o código de barras.")};
 $("codeform").onsubmit=e=>{e.preventDefault();lookup($("code").value)};
