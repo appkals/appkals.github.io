@@ -972,12 +972,12 @@ function backStep(){
   $("close").click();return true}
  if(id==="profile"){if(!S.profile)return false;$("cfgbtn").click();return true}
  $({cal:"calclose",calc:"cback",macroed:"mback",pesos:"wback",perfilcfg:"perfback",config:"cfgback",treino:"splitback",exportar:"expback"}[id]).click();return true}
-const exitApp=()=>isApp()?window.Capacitor.nativePromise("App","exitApp",{}).catch(()=>{}):history.back();
-const onBack=()=>{if(!backStep())exitApp()};
-try{if(isApp()){const c=window.Capacitor;(c.Plugins?.App?.addListener?c.Plugins.App.addListener("backButton",onBack):c.addListener?.("App","backButton",onBack))}}catch(e){}
-// reserva (navegador e PWA): uma entrada extra no histórico para o "voltar" não sair do app
-try{history.replaceState({k:0},"");history.pushState({k:1},"");
- addEventListener("popstate",()=>{if(backStep())history.pushState({k:1},"");else exitApp()})}catch(e){}
+// o Android (MainActivity) chama esta função no botão/gesto voltar: true = o app voltou uma etapa; false = pode sair
+window.__kalsBack=()=>{try{return backStep()}catch(e){return false}};
+// navegador/PWA: o histórico ganha uma entrada extra a cada toque (o navegador ignora entradas criadas sem toque)
+if(!isApp())try{history.replaceState({k:0},"");
+ addEventListener("click",()=>{if(history.state?.k!==1)history.pushState({k:1},"")},true);
+ addEventListener("popstate",()=>{if(backStep()){if(history.state?.k!==1)history.pushState({k:1},"")}else history.back()})}catch(e){}
 </script>
 </body>
 </html>
