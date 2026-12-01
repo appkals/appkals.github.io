@@ -95,8 +95,7 @@ button.menu span span{display:block;font-weight:400}
 #splitmodels{display:flex;flex-direction:column}
 #splitlist .row>button{flex:none}
 #splitstart:has(#spbox) #swapcancel{display:none}
-#splitlist .acts{display:flex;justify-content:flex-end;margin-top:6px}
-#splitlist .acts button,#splitmanage button{width:auto;min-height:36px;margin:0;padding:6px 4px;border:0;background:none;color:var(--mut);font-size:13px;font-weight:400;text-decoration:underline}
+#splitmanage button{width:auto;min-height:36px;margin:0;padding:6px 4px;border:0;background:none;color:var(--mut);font-size:13px;font-weight:400;text-decoration:underline}
 #splitmanage{display:flex;justify-content:center;gap:24px;margin-top:8px}
 #splitmanage[hidden]{display:none}
 #spbox{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
@@ -221,6 +220,7 @@ input[type=range]{touch-action:pan-y}
 #webmsg:empty{margin:0}
 #add.entry>label[for=q],#add.entry>#searchrow,#add.entry>#results,#add.entry>details>summary,#add.entry>details:not([open]){display:none}
 #add.entry>details{border-top:0;padding-top:0}
+#splitlist .card.now{box-shadow:inset 0 0 0 2px var(--fg)}.tag{display:inline-block;margin:0 0 4px;padding:1px 8px;border-radius:99px;background:var(--fg);color:var(--bg);font-size:11.5px;font-weight:650;letter-spacing:.02em}#restdays button[aria-current=date]{text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -320,8 +320,9 @@ input[type=range]{touch-action:pan-y}
 </section>
 
 <section id="treino" hidden>
-<div class="card"><div class="row"><h2>Divisão de treino</h2><button type="button" id="splitback">Voltar</button></div><p id="splittoday" hidden></p>
-<div id="splitstart"><p class="mut" id="splitintro">Comece por um modelo e ajuste como quiser, ou crie do zero.</p><div id="splitmodels"></div><button type="button" id="swapcancel" class="wide" hidden>Cancelar</button></div></div>
+<div class="card"><div class="row"><h2>Divisão de treino</h2><button type="button" id="splitback">Voltar</button></div>
+<div id="splitstart"><p class="mut" id="splitintro">Comece por um modelo e ajuste como quiser, ou crie do zero.</p><button type="button" id="weekopen" class="pri wide">Criar minha divisão</button><div id="splitmodels"></div><button type="button" id="swapcancel" class="wide" hidden>Cancelar</button></div></div>
+<form id="weekform" class="card" hidden novalidate><h2>Minha divisão</h2><p class="mut">Escreva o treino de cada dia. Deixe em branco os dias de descanso. Para repetir um treino, use o mesmo nome.</p><div id="weekdays"></div><p class="err" id="weekerr" role="alert"></p><button class="pri wide" id="weeksave">Salvar divisão</button><button type="button" id="weekcancel" class="wide">Cancelar</button></form>
 <div id="splitlist"></div>
 <form id="splitform" class="card" hidden novalidate><h2 id="splittitle"></h2>
 <label for="spname">Nome do treino</label><input id="spname" maxlength="40" placeholder="Ex.: A · Peito e tríceps">
@@ -838,7 +839,7 @@ const setRest=a=>{S.settings.rest=[...new Set(a)].sort((x,y)=>x-y)};
 const DAYS=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
 const dayList=a=>a.map(d=>WEEK[d]).join(" · ");
 function restView(){const rest=restDays(),n=rest.length;
- [...$("restdays").children].forEach((b,d)=>b.setAttribute("aria-pressed",rest.includes(d)));
+ [...$("restdays").children].forEach((b,d)=>{b.setAttribute("aria-pressed",rest.includes(d));if(d===new Date().getDay())b.setAttribute("aria-current","date");else b.removeAttribute("aria-current")});
  $("restinfo").textContent=n?`${n} ${n===1?"dia":"dias"} de descanso por semana: ${dayList(rest)}.`:"Nenhum dia de descanso marcado."}
 function toggleRest(d){$("spbox")?.remove();const rest=restDays();
  const apply=()=>{setRest(rest.includes(d)?rest.filter(x=>x!==d):[...rest,d]);workouts().forEach(([,w])=>{if(restDays().includes(d))w.d=w.d.filter(x=>x!==d)});save();splitView()};
@@ -850,10 +851,9 @@ function restHint(){const d=[...$("spdays").children].map((b,i)=>b.getAttribute(
 const newId=n=>Date.now().toString(36)+n+Math.random().toString(36).slice(2,5);
 function splitView(){const list=workouts(),today=new Date().getDay(),now=list.filter(([,w])=>w.d.includes(today));editing=null;swapping=false;$("spbox")?.remove();
  $("swapcancel").hidden=true;$("splitmanage").hidden=!list.length;$("splitintro").textContent="Comece por um modelo e ajuste como quiser, ou crie do zero.";
- $("splitform").hidden=true;$("splitnew").hidden=false;$("splitstart").hidden=!!list.length;
- $("restcard").hidden=false;restView();const off=restDays().includes(today);
- $("splittoday").hidden=!list.length&&!off;$("splittoday").innerHTML=now.length?`Hoje: <strong>${now.map(([,w])=>esc(w.n)).join(" + ")}</strong>`:off?`Hoje: <strong>descanso</strong>`:`<span class="mut">Nenhum treino marcado para hoje.</span>`;
- $("splitlist").innerHTML=list.map(([id,w])=>`<div class="card"><div class="row"><div><h2>${esc(w.n)}</h2><span class="mut">${w.d.length?w.d.map(d=>WEEK[d]).join(" · "):"Sem dia fixo"}</span></div><button type="button" data-edit="${esc(id)}" aria-label="Editar ${esc(w.n)}">Editar</button></div>${w.e?`<pre>${esc(w.e)}</pre>`:""}<div class="acts"><button type="button" data-remove="${esc(id)}" aria-label="Excluir ${esc(w.n)}">Excluir</button></div></div>`).join("")}
+ $("splitform").hidden=$("weekform").hidden=true;$("splitnew").hidden=false;$("splitstart").hidden=!!list.length;
+ $("restcard").hidden=false;restView();
+ $("splitlist").innerHTML=list.map(([id,w])=>`<div class="card${w.d.includes(today)?" now":""}"><div class="row"><div>${w.d.includes(today)?`<span class="tag">Hoje</span>`:""}<h2>${esc(w.n)}</h2><span class="mut">${w.d.length?w.d.map(d=>WEEK[d]).join(" · "):"Sem dia fixo"}</span></div><button type="button" data-edit="${esc(id)}" aria-label="Editar ${esc(w.n)}">Editar</button></div>${w.e?`<pre>${esc(w.e)}</pre>`:""}</div>`).join("")}
 // confirmação antes de apagar ou substituir treinos
 function spAsk(where,text,yes,run){$("spbox")?.remove();const box=document.createElement("div");box.id="spbox";box.setAttribute("role","alertdialog");
  box.innerHTML=`<p><strong></strong></p><div class="row"><button type="button">Cancelar</button><button type="button" class="pri"></button></div>`;
@@ -865,14 +865,14 @@ function editWorkout(id){const w=id?S.split[id]:{n:"",d:[],e:""};if(!w)return;ed
  $("splittitle").textContent=id?"Editar treino":"Novo treino";$("spname").value=w.n;$("spex").value=w.e;$("sperr").textContent="";
  [...$("spdays").children].forEach((b,d)=>b.setAttribute("aria-pressed",w.d.includes(d)));
  $("spdel").hidden=!id;$("spdel").textContent="Excluir treino";$("restcard").hidden=true;restHint();
- $("splitform").hidden=false;$("splitlist").innerHTML="";$("splitnew").hidden=true;$("splitstart").hidden=true;$("splittoday").hidden=true;scrollTo(0,0)}
+ $("splitform").hidden=false;$("splitlist").innerHTML="";$("splitnew").hidden=true;$("splitstart").hidden=true;scrollTo(0,0)}
 $("spdays").replaceChildren(...WEEK.map(n=>{const b=document.createElement("button");b.type="button";b.textContent=n;b.onclick=()=>{b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");restHint()};return b}));
 $("restdays").replaceChildren(...WEEK.map((n,d)=>{const b=document.createElement("button");b.type="button";b.textContent=n;b.onclick=()=>toggleRest(d);return b}));
 $("splitmodels").replaceChildren(...MODELS.map(([name,items])=>{const b=document.createElement("button");b.type="button";b.className="wide";b.textContent=name;
  const apply=()=>{S.split={};items.forEach(([n,d],i)=>S.split[newId(i)]={n,d:[...d],e:"",o:i});if(restDays().length)setRest(restDays().filter(x=>!items.some(([,d])=>d.includes(x))));save();splitView()};
  b.onclick=()=>{if(!workouts().length)return apply();spAsk(x=>b.after(x),`Trocar ${countText()} pelo modelo ${name}? Os exercícios anotados serão apagados.`,"Sim, trocar",apply)};return b}));
 $("splitswap").onclick=()=>{$("spbox")?.remove();swapping=true;$("splitstart").hidden=$("swapcancel").hidden=false;$("splitintro").textContent="Escolha a nova divisão. A atual só é apagada depois que você confirmar.";
- $("splitlist").innerHTML="";$("restcard").hidden=$("splitnew").hidden=$("splitmanage").hidden=$("splittoday").hidden=true;scrollTo(0,0)};
+ $("splitlist").innerHTML="";$("restcard").hidden=$("splitnew").hidden=$("splitmanage").hidden=true;scrollTo(0,0)};
 $("swapcancel").onclick=()=>splitView();
 $("splitwipe").onclick=()=>spAsk(x=>{x.className="card";$("splitmanage").after(x)},`Excluir toda a divisão? Isso apaga ${countText()}, os exercícios anotados e os dias de descanso. Não dá para desfazer.`,"Sim, excluir",()=>{S.split={};if(restDays().length)setRest([]);save();splitView()});
 $("splitform").onsubmit=e=>{e.preventDefault();const n=$("spname").value.trim();if(!n){$("sperr").textContent="Dê um nome ao treino.";return}
@@ -880,8 +880,30 @@ $("splitform").onsubmit=e=>{e.preventDefault();const n=$("spname").value.trim();
  const id=editing||newId(0),o=S.split[id]?.o??Math.max(-1,...workouts().map(([,w])=>w.o))+1;
  S.split[id]={n,d,e:$("spex").value.trim(),o};if(restDays().some(x=>d.includes(x)))setRest(restDays().filter(x=>!d.includes(x)));save();splitView()};
 $("spdel").onclick=()=>removeWorkout(editing,x=>$("spdel").after(x));
-$("splitlist").onclick=e=>{const b=e.target.closest("[data-edit],[data-remove]");if(!b)return;if(b.dataset.edit!==undefined)editWorkout(b.dataset.edit);else removeWorkout(b.dataset.remove,x=>b.closest(".card").append(x))};
+$("splitlist").onclick=e=>{const b=e.target.closest("[data-edit]");if(b)editWorkout(b.dataset.edit)};
 $("splitnew").onclick=()=>editWorkout(null);$("spcancel").onclick=splitView;
+// divisão própria: dias com o mesmo nome viram um treino só; dias em branco viram descanso
+const WEEKORDER=[1,2,3,4,5,6,0];
+$("weekdays").replaceChildren(...WEEKORDER.flatMap(d=>{const l=document.createElement("label"),i=document.createElement("input");
+ l.htmlFor=i.id="wd"+d;l.textContent=DAYS[d].replace(/^./,c=>c.toUpperCase());i.maxLength=40;i.placeholder="Descanso";return[l,i]}));
+function weekPlan(){const plan=new Map();WEEKORDER.forEach(d=>{const n=$("wd"+d).value.trim().replace(/\s+/g," "),k=n.toLowerCase();if(!n)return;if(!plan.has(k))plan.set(k,{n,d:[]});plan.get(k).d.push(d)});
+ return[...plan.values()]}
+$("weekopen").onclick=()=>{$("spbox")?.remove();$("weekform").reset();$("weekerr").textContent="";$("weekform").hidden=false;
+ $("splitlist").innerHTML="";$("splitstart").hidden=$("restcard").hidden=$("splitnew").hidden=$("splitmanage").hidden=true;scrollTo(0,0)};
+$("weekcancel").onclick=()=>splitView();
+$("weekform").oninput=()=>{$("spbox")?.remove();$("weekerr").textContent=""};
+$("weekform").onsubmit=e=>{e.preventDefault();const plan=weekPlan();if(!plan.length){$("weekerr").textContent="Escreva o treino de pelo menos um dia.";return}
+ const apply=()=>{const old=workouts().map(([,w])=>w);
+  // treino que continua com o mesmo nome mantém os exercícios anotados
+  S.split={};plan.forEach((p,i)=>S.split[newId(i)]={n:p.n,d:p.d.sort((x,y)=>x-y),e:old.find(w=>w.n.toLowerCase()===p.n.toLowerCase())?.e||"",o:i});
+  setRest(WEEKORDER.filter(d=>!plan.some(p=>p.d.includes(d))));save();splitView();scrollTo(0,0)};
+ if(!workouts().length)return apply();
+ spAsk(x=>$("weeksave").after(x),`Substituir ${countText()} pela sua divisão? Só ficam os exercícios de treinos com o mesmo nome.`,"Sim, substituir",apply)};
+// vira o dia com a tela aberta (ou o app em segundo plano): destaque e "Hoje:" se atualizam sozinhos
+let lastDay=key(new Date());
+function dayTick(){const k=key(new Date());if(k===lastDay)return;lastDay=k;
+ if(!$("treino").hidden&&$("splitform").hidden&&$("weekform").hidden&&!swapping&&!$("spbox"))splitView()}
+setInterval(dayTick,30000);addEventListener("focus",dayTick);document.addEventListener("visibilitychange",()=>{if(!document.hidden)dayTick()});
 $("splitbtn").onclick=()=>{splitView();show("treino")};$("splitback").onclick=()=>$("cfgbtn").onclick();
 // ---------- versão (ajuda a distinguir o app do atalho do site) ----------
 (async()=>{let t;
@@ -1003,7 +1025,7 @@ function refresh(){applyTheme();greet();
  if(document.activeElement?.closest?.("#meals"))return;
  if(!$("diary").hidden){S.profile?render():home()}
  else if(!$("profile").hidden){if(S.profile&&!$("age").value){render();show("diary")}}
- else if(!$("cal").hidden)calendar();else if(!$("treino").hidden){if($("splitform").hidden&&!swapping&&!$("spbox"))splitView()}else if(!$("exportar").hidden)exportList();else if(!$("pesos").hidden)weightView();else if(!$("add").hidden&&!$("results").hidden)search();
+ else if(!$("cal").hidden)calendar();else if(!$("treino").hidden){if($("splitform").hidden&&$("weekform").hidden&&!swapping&&!$("spbox"))splitView()}else if(!$("exportar").hidden)exportList();else if(!$("pesos").hidden)weightView();else if(!$("add").hidden&&!$("results").hidden)search();
  else if(!$("config").hidden||!$("perfilcfg").hidden)fillConfig()}
 const status=t=>{$("syncmsg").textContent=t;if(!$("welcome").hidden&&t)$("wmsg").textContent=t};
 const canLogin=on=>{$("login").disabled=$("wlogin").disabled=!on};
@@ -1089,7 +1111,7 @@ if(!isApp()&&["appkals.github.io","localhost"].includes(location.hostname)&&"ser
 function backStep(){
  if(!$("camera").hidden){resetScan();return true}
  if(!$("wipeconfirm").hidden){$("wipeconfirm").hidden=true;return true}
- if(!$("treino").hidden){if($("spbox")){$("spbox").remove();return true}if(swapping){splitView();return true}}
+ if(!$("treino").hidden){if($("spbox")){$("spbox").remove();return true}if(swapping||!$("weekform").hidden){splitView();return true}}
  const id=["profile","cal","calc","macroed","pesos","perfilcfg","config","treino","exportar","add"].find(x=>!$(x).hidden);
  if(!id)return false; // tela inicial (diário ou boas-vindas)
  if(id==="add"){const det=$("custom").parentNode;
