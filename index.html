@@ -33,6 +33,7 @@ button{cursor:pointer;width:auto}.pri{background:var(--fg);color:var(--bg);borde
 .food{display:flex;gap:6px;margin-top:6px}.food button:first-child{flex:1;text-align:left;min-width:0}#qty .row p{min-width:0;overflow-wrap:anywhere}#selacts{display:flex;gap:6px;flex:none}#selacts button{padding:4px 10px}
 #results{max-height:260px;overflow:auto}
 .err{color:var(--fg);font-weight:600;font-size:14px;min-height:1em;margin:8px 0 0}
+#savewarn{position:sticky;top:0;z-index:50;margin:0 0 12px;padding:10px 14px;border:1px solid var(--fg);border-radius:10px;background:var(--card);color:var(--fg);font-size:13.5px;font-weight:600}
 input[type=range]{padding:0;border:0;accent-color:var(--fg)}#grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px;text-align:center}#grid button{padding:0;aspect-ratio:1;border-color:transparent;width:100%}
 #grid .ok,.key.ok{background:var(--fg);color:var(--bg);border:1px solid var(--fg)}#grid .today{text-decoration:underline;font-weight:800}
 .key{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px}table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}th,td{border-top:1px solid var(--line);padding:6px 4px;text-align:right}th:first-child,td:first-child{text-align:left}.mac{margin:6px 0 8px}.name{background:none;border:0;padding:0;font-weight:inherit;text-align:left}.move{padding-bottom:10px}.move .row{margin-top:8px}.move .row button{flex:1}details{margin-top:12px}:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
@@ -136,6 +137,7 @@ header button,.name{border:0}
 </style>
 </head>
 <body>
+<div id="savewarn" role="alert" hidden>Não consegui salvar neste aparelho. Seus últimos registros podem se perder: gere um backup em Configurações.</div>
 <main>
 <section id="welcome" hidden>
 <div class="logo" aria-hidden="true">k</div>
@@ -310,7 +312,7 @@ const favId=f=>f[0]+"|"+r(f[1]);
 if(!S.extra){S.extra={};S.meals.forEach((_,m)=>{if(m<4)return;let days=Object.keys(S.days).filter(k=>S.days[k].some(i=>i.m===m));
  if(!days.length){const d=new Date();days=[[d.getFullYear(),d.getMonth()+1,d.getDate()].join("-")]}days.forEach(k=>(S.extra[k]||=[]).push(m))})}
 const shown=(m,k)=>m<4||!!S.extra[k]?.includes(m)||!!S.days[k]?.some(i=>i.m===m);
-const save=()=>{try{localStorage.setItem("prato",JSON.stringify(S))}catch(e){}cloudChanged()};
+const save=()=>{let ok=true;try{localStorage.setItem("prato",JSON.stringify(S))}catch(e){ok=false}$("savewarn").hidden=ok;cloudChanged()};
 let day=new Date(),meal=0,food=null,moving=null,editFood=null,editEntry=null,linked=null,scanned=null,scanGen=0,camStop=null;
 const key=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].join("-");
 const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
@@ -475,7 +477,7 @@ function macroPreview(){const p=readProfile(),man=!!p.macros;$("manual").hidden=
  if(!(p.age&&p.weight&&p.height)){$("mprev").textContent="Preencha idade, peso e altura para ver a sugestão.";return}
  const t=targets({...p,macros:null});
  if(!man){const a=adjust(p),limit=t.kcal>r(t.tdee*(1+a/100))+1;
-  $("mprev").textContent=`Gasto diário ${t.tdee} kcal. Meta ${t.kcal} kcal: ${balance(t)}. P ${t.prot} g · C ${t.carb} g · G ${t.fat} g.`+(limit?" A meta foi elevada ao mínimo de segurança.":"")+((t.kcal-t.tdee)/t.tdee<=-.25?" Déficit alto: use com acompanhamento profissional.":"");return}
+  $("mprev").textContent=`Gasto diário ${t.tdee} kcal. Meta ${t.kcal} kcal: ${balance(t)}. P ${t.prot} g · C ${t.carb} g · G ${t.fat} g.`+(limit?" A meta foi elevada ao limite mínimo do kals (1500 kcal para homens e 1200 para mulheres), que não é uma recomendação individual.":"")+((t.kcal-t.tdee)/t.tdee<=-.25?" Déficit alto: use com acompanhamento profissional.":"");return}
  const m=targets(p);$("mprev").textContent=m.kcal?`Total dos seus macros: ${m.kcal} kcal, ${balance(m)}. Sugerido para o objetivo: ${t.kcal} kcal.`:"Preencha os três macros."}
 $("mode").onchange=()=>{const p=readProfile();if(p.macros&&p.age&&p.weight&&p.height&&!$("mp").value){const t=targets({...p,macros:null});$("mp").value=t.prot;$("mc").value=t.carb;$("mf").value=t.fat}macroPreview()};
 $("profile").oninput=macroPreview;
@@ -537,7 +539,7 @@ const CALCS=[
   const adj=+v.goal;if(adj<0&&lowBMI(v))return note("Peso abaixo da faixa de referência: procure um profissional antes de fazer déficit.");
   const lean=v.weight*(1-bf/100),bmr=370+21.6*lean,tk=4*v.weight*v.train/60,ck=6*v.weight*v.cardio/60,P=r(lean*v.pk),F=r(lean*v.fk);let limit=false;
   const rows=[["Descanso",0],["Treino",tk],["Cardio",ck],["Treino + cardio",tk+ck]].map(([n,x])=>{let k=(bmr*v.act+x)*(1+adj/100);const min=Math.max(minKcal(v),P*4+F*9);if(k<min){k=min;limit=true}return[n,r(k),r((k-P*4-F*9)/4)]});
-  return lines([["Gordura corporal",d1(bf)+"%"],["Massa magra",d1(lean)+" kg"],["TMB",r(bmr)+" kcal"],["Treino",r(tk)+" kcal"],["Cardio",r(ck)+" kcal"],["Gasto em dia de descanso",r(bmr*v.act)+" kcal"],["Proteína por dia",P+" g"],["Gordura por dia",F+" g"]])+table(["Dia","kcal","Carbo (g)"],rows)+(limit?note("Alguns dias foram elevados ao mínimo de segurança."):"")+note("Método do kals: TMB de Katch-McArdle × fator da atividade do dia a dia, mais o gasto estimado do treino (4 kcal por kg por hora) e do cardio (6 kcal por kg por hora).")}},
+  return lines([["Gordura corporal",d1(bf)+"%"],["Massa magra",d1(lean)+" kg"],["TMB",r(bmr)+" kcal"],["Treino",r(tk)+" kcal"],["Cardio",r(ck)+" kcal"],["Gasto em dia de descanso",r(bmr*v.act)+" kcal"],["Proteína por dia",P+" g"],["Gordura por dia",F+" g"]])+table(["Dia","kcal","Carbo (g)"],rows)+(limit?note("Alguns dias foram elevados ao limite mínimo do kals (1500 kcal para homens e 1200 para mulheres), que não é uma recomendação individual."):"")+note("Método do kals: TMB de Katch-McArdle × fator da atividade do dia a dia, mais o gasto estimado do treino (4 kcal por kg por hora) e do cardio (6 kcal por kg por hora).")}},
 {id:"tmb",name:"Taxa metabólica basal",
  fields:()=>[...BODY,ACT()],
  run(v){const e=checkBody(v);if(e)return note(e);const t=mifflin(v);
@@ -545,7 +547,7 @@ const CALCS=[
 {id:"bf",name:"% de gordura corporal (BF)",
  fields:()=>[...BODY,ACT(),...TAPE],
  run(v){const e=checkBody(v);if(e)return note(e);const bf=navy(v);if(bf===null)return note(TAPEMSG);
-  const cuts=v.sex==="m"?[6,14,18,25]:[14,21,25,32],cls=["Gordura essencial","Atleta","Boa forma","Média","Acima da faixa média"][cuts.filter(c=>bf>=c).length];
+  const cuts=v.sex==="m"?[6,14,18,25]:[14,21,25,32],cls=bf<(v.sex==="m"?2:10)?"Abaixo da faixa essencial: confira as medidas":["Gordura essencial","Atleta","Boa forma","Média","Acima da faixa média"][cuts.filter(c=>bf>=c).length];
   return lines([["Gordura corporal",d1(bf)+"%"],["Classificação (ACE)",cls],["Massa magra",d1(v.weight*(1-bf/100))+" kg"],["Massa gorda",d1(v.weight*bf/100)+" kg"],["TMB (Mifflin-St Jeor)",r(mifflin(v))+" kcal"],["Gasto diário",r(mifflin(v)*v.act)+" kcal"]])+note("Método da Marinha dos EUA, por fita métrica. É uma estimativa.")}}];
 
 let current=null;
@@ -566,17 +568,19 @@ $("calcopen").onclick=()=>{openCalc(null);show("calc")};
 $("cback").onclick=()=>{if(current){openCalc(null);return}$("cfgbtn").onclick()};
 // ---------- ajuste de macros por gramas ou % ----------
 const MAC=[["Proteína",4],["Carboidrato",4],["Gordura",9]];
-$("mrows").innerHTML=MAC.map(([n],i)=>`<p style="margin:14px 0 0"><strong>${n}</strong> <span class="mut" id="mk${i}"></span></p><div class="row"><div><label for="mg${i}">Gramas</label><input id="mg${i}" type="number" inputmode="decimal" step="any"></div><div><label for="mpc${i}">%</label><input id="mpc${i}" type="number" inputmode="decimal" step="any"></div></div>`).join("");
+$("mrows").innerHTML=MAC.map(([n],i)=>`<p style="margin:14px 0 0"><strong>${n}</strong> <span class="mut" id="mk${i}"></span></p><div class="row"><div><label for="mg${i}">Gramas</label><input id="mg${i}" type="number" inputmode="numeric" step="1"></div><div><label for="mpc${i}">%</label><input id="mpc${i}" type="number" inputmode="decimal" step="any"></div></div>`).join("");
 const grams3=()=>MAC.map((_,i)=>Math.round(+$("mg"+i).value||0));
 const total3=g=>g.reduce((s,x,i)=>s+x*MAC[i][1],0);
 const pctSum=()=>MAC.reduce((s,_,i)=>s+(+$("mpc"+i).value||0),0);
 let byPct=false;
 function mInfo(){const g=grams3(),sum=Math.round(pctSum()*10)/10;g.forEach((x,i)=>$("mk"+i).textContent=`${x*MAC[i][1]} kcal`);
  $("mtotal").innerHTML=`<strong>Total: ${total3(g)} kcal</strong><br><span class="mut">Soma das porcentagens: ${sum}%</span>`+(byPct&&Math.abs(sum-100)<=.5&&total3(g)!==+$("mkcal").value?`<br><span class="mut">Os gramas são inteiros, por isso o total difere um pouco das calorias digitadas.</span>`:"");$("merr").textContent=""}
-function fromGrams(){byPct=false;const g=MAC.map((_,i)=>+$("mg"+i).value||0),t=total3(g);$("mkcal").value=t?r(t):"";const pc=g.map((x,i)=>t?Math.round(x*MAC[i][1]/t*1000)/10:"");if(t)pc[2]=Math.round((100-pc[0]-pc[1])*10)/10;pc.forEach((v,i)=>$("mpc"+i).value=v);mInfo()}
+function fromGrams(){byPct=false;const g=grams3(),t=total3(g);$("mkcal").value=t?r(t):"";const pc=g.map((x,i)=>t?Math.round(x*MAC[i][1]/t*1000)/10:"");if(t)pc[2]=Math.round((100-pc[0]-pc[1])*10)/10;pc.forEach((v,i)=>$("mpc"+i).value=v);mInfo()}
 function fromPct(){byPct=true;const t=+$("mkcal").value||0;const raw=MAC.map(([,k],i)=>t*(+$("mpc"+i).value||0)/100/k),exact=Math.abs(pctSum()-100)<=.5&&Number.isInteger(t)&&fit(t,r(raw[0]),raw[2]);
  (exact||raw.map(r)).forEach((x,i)=>$("mg"+i).value=x);mInfo()}
 $("mform").oninput=e=>e.target.id.startsWith("mg")?fromGrams():fromPct();
+// os gramas dos macros são inteiros: ao sair do campo, o valor mostrado é o que será salvo
+$("mform").onchange=e=>{if(e.target.id.startsWith("mg")&&e.target.value!==""){e.target.value=Math.round(+e.target.value||0);fromGrams()}};
 $("summary").onclick=e=>{if(!e.target.closest("[data-macro]"))return;const t=targets(S.profile),v=[t.prot,t.carb,t.fat];v.forEach((x,i)=>$("mg"+i).value=x);fromGrams();show("macroed")};
 function setMacros(m){for(const k in S.days)S.goals[k]||=targets(S.profile);S.profile.macros=m;S.goals[key(new Date())]=targets(S.profile);save();day=new Date();render();show("diary")}
 $("mform").onsubmit=e=>{e.preventDefault();const g=grams3(),p={...S.profile,macros:g},t=targets(p),min=p.sex==="m"?1500:1200;let m="";
@@ -654,7 +658,12 @@ function stopCam(){camStop?.();camStop=null;$("camera").hidden=true}
 function resetScan(){scanGen++;stopCam();scanSay("");$("code").value="";$("codeform").hidden=true}
 function askCode(t){scanSay(t);$("codeform").hidden=false}
 // dígito verificador, para descartar leituras erradas da câmera
-const validEan=c=>/^(\d{8}|\d{12,13})$/.test(c)&&[...c].reverse().reduce((s,d,i)=>s+d*(i%2?3:1),0)%10===0;
+const eanOk=c=>[...c].reverse().reduce((s,d,i)=>s+d*(i%2?3:1),0)%10===0;
+// UPC-E (8 dígitos) tem regra própria: expande para UPC-A (12 dígitos), que usa o mesmo dígito verificador
+const upcE=c=>{if(!/^[01]\d{7}$/.test(c))return null;const[n,a,b,d,e,f,g,k]=c;
+ const m=g<"3"?n+a+b+g+"00"+"00"+d+e+f:g==="3"?n+a+b+d+"00"+"000"+e+f:g==="4"?n+a+b+d+e+"0"+"0000"+f:n+a+b+d+e+f+"0000"+g;return m+k};
+const normCode=c=>/^\d{8}$/.test(c)&&!eanOk(c)&&upcE(c)&&eanOk(upcE(c))?upcE(c):c;
+const validEan=c=>/^(\d{8}|\d{12,13})$/.test(c)&&(eanOk(c)||(c.length===8&&!!upcE(c)&&eanOk(upcE(c))));
 async function fetchProduct(code){
  if(window.claude)return{status:1,product:{product_name:"Produto de exemplo (demonstração)",serving_quantity:200,nutriments:{"energy-kcal_100g":60,proteins_100g:3,carbohydrates_100g:4.7,fat_100g:3.2}}};
  const res=await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_pt,brands,serving_quantity,nutriments`,{signal:AbortSignal.timeout(10000)});
@@ -688,7 +697,7 @@ async function webScan(){const gen=++scanGen;stopCam();
  if(!navigator.mediaDevices?.getUserMedia){askCode("A câmera não está disponível aqui. Digite o código.");return}
  $("camera").hidden=false;scanSay("Abrindo a câmera…");
  const video=$("video"),setup={video:{facingMode:"environment"},audio:false};
- const found=c=>{if(gen!==scanGen||!validEan(c))return false;lookup(c);return true};
+ const found=c=>{if(gen!==scanGen||!validEan(c))return false;lookup(normCode(c));return true};
  try{const native=window.BarcodeDetector&&(await BarcodeDetector.getSupportedFormats().catch(()=>[])).includes("ean_13");
   if(native){const detector=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e"]}),stream=await navigator.mediaDevices.getUserMedia(setup);
    let on=true;const stop=()=>{on=false;stream.getTracks().forEach(t=>t.stop());video.srcObject=null};
@@ -702,7 +711,7 @@ async function webScan(){const gen=++scanGen;stopCam();
 async function appScan(){const gen=++scanGen;scanSay("");
  try{const{available}=await plugin("BarcodeScanner","isGoogleBarcodeScannerModuleAvailable");
   if(!available){await plugin("BarcodeScanner","installGoogleBarcodeScannerModule");askCode("O Google está instalando o leitor. Aguarde um instante e toque de novo, ou digite o código.");return}
-  const res=await plugin("BarcodeScanner","scan",{formats:["EAN_13","EAN_8","UPC_A","UPC_E"]});const c=res?.barcodes?.[0]?.rawValue;if(gen===scanGen){if(c)lookup(c);else askCode("Não conseguiu ler? Digite o código.")}}
+  const res=await plugin("BarcodeScanner","scan",{formats:["EAN_13","EAN_8","UPC_A","UPC_E"]});const c=res?.barcodes?.[0]?.rawValue;if(gen===scanGen){if(c)lookup(normCode(c));else askCode("Não conseguiu ler? Digite o código.")}}
  catch(e){if(gen===scanGen)askCode(/cancel/i.test(e?.message||"")?"Não conseguiu ler? Digite o código.":"Não consegui abrir o leitor. Tente de novo ou digite o código.")}}
 // compartilhar o endereço da versão web
 $("webshare").onclick=async()=>{const url=$("webopen").href,text="kals: contador de calorias e macros",say=t=>$("webmsg").textContent=t;say("");
@@ -844,13 +853,16 @@ function unflat(o){const s=blank();s.meals=[];s.settings={theme:"auto",name:""};
  for(const k in o){const v=JSON.parse(o[k]),i=k.indexOf(":"),p=k.slice(0,i),n=k.slice(i+1);
   if(i<0)s[k]=v;else if(p==="meal")s.meals[+n]=v;else({d:s.days,g:s.goals,x:s.extra,w:s.weights,t:s.split,s:s.settings})[p][n]=v}
  for(let i=0;i<Math.max(4,s.meals.length);i++)s.meals[i]??=MEALS[i]||"Refeição";return s}
-const union=(a,b)=>[...new Set([...JSON.parse(a),...JSON.parse(b)].map(x=>JSON.stringify(x)))].map(x=>JSON.parse(x));
+const union=(a,b,keep)=>{if(!keep)return[...new Set([...JSON.parse(a),...JSON.parse(b)].map(x=>JSON.stringify(x)))].map(x=>JSON.parse(x));
+ // diário: mantém entradas idênticas repetidas (ex.: dois ovos iguais na mesma refeição); só descarta as que já existem dos dois lados
+ const A=JSON.parse(a),B=JSON.parse(b),n=new Map(),m=new Map(),out=[...A];A.forEach(x=>{const k=JSON.stringify(x);n.set(k,(n.get(k)||0)+1)});
+ B.forEach(x=>{const k=JSON.stringify(x),c=(m.get(k)||0)+1;m.set(k,c);if(c>(n.get(k)||0))out.push(x)});return out};
 function merge(base,local,rem,first){const o={};
  for(const k of new Set([...Object.keys(base),...Object.keys(local),...Object.keys(rem)])){const b=base[k],l=local[k],c=rem[k];let v;
   if(l===c||c===b)v=l;else if(l===b)v=c;
   else if(!first)v=l;
   else if(l===undefined)v=c;else if(c===undefined)v=l;
-  else v=/^(d:|x:|custom$|fav$)/.test(k)?JSON.stringify(union(c,l)):c;
+  else v=/^(d:|x:|custom$|fav$)/.test(k)?JSON.stringify(union(c,l,k.startsWith("d:"))):c;
   if(v!==undefined)o[k]=v}
  return o}
 // no primeiro login, refeições extras com o mesmo número e nomes diferentes não se misturam
@@ -947,6 +959,25 @@ if(!window.Capacitor?.isNativePlatform?.()&&["appkals.github.io","localhost"].in
  let ask=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e;$("installcard").hidden=false});
  $("install").onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;$("installcard").hidden=true};
  addEventListener("appinstalled",()=>{$("installcard").hidden=true})}
+
+// botão/gesto voltar do aparelho: volta uma etapa dentro do app e só sai na tela inicial
+function backStep(){
+ if(!$("camera").hidden){resetScan();return true}
+ if(!$("wipeconfirm").hidden){$("wipeconfirm").hidden=true;return true}
+ const id=["profile","cal","calc","macroed","pesos","perfilcfg","config","treino","exportar","add"].find(x=>!$(x).hidden);
+ if(!id)return false; // tela inicial (diário ou boas-vindas)
+ if(id==="add"){const det=$("custom").parentNode;
+  if(det.open){det.open=false;return true}
+  if(!$("add").classList.contains("entry")&&!$("qty").hidden){$("qty").hidden=true;$("results").hidden=false;return true}
+  $("close").click();return true}
+ if(id==="profile"){if(!S.profile)return false;$("cfgbtn").click();return true}
+ $({cal:"calclose",calc:"cback",macroed:"mback",pesos:"wback",perfilcfg:"perfback",config:"cfgback",treino:"splitback",exportar:"expback"}[id]).click();return true}
+const exitApp=()=>isApp()?window.Capacitor.nativePromise("App","exitApp",{}).catch(()=>{}):history.back();
+const onBack=()=>{if(!backStep())exitApp()};
+try{if(isApp()){const c=window.Capacitor;(c.Plugins?.App?.addListener?c.Plugins.App.addListener("backButton",onBack):c.addListener?.("App","backButton",onBack))}}catch(e){}
+// reserva (navegador e PWA): uma entrada extra no histórico para o "voltar" não sair do app
+try{history.replaceState({k:0},"");history.pushState({k:1},"");
+ addEventListener("popstate",()=>{if(backStep())history.pushState({k:1},"");else exitApp()})}catch(e){}
 </script>
 </body>
 </html>
