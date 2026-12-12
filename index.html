@@ -1022,7 +1022,7 @@ $("splitbtn").onclick=()=>{splitView();show("treino")};$("splitback").onclick=()
   const apk=parseInt(v.apk??v.versao,10)||0,web=parseInt(v.web,10)||0;
   let modo=0;
   if(apk>build)modo=1;
-  else if(web>WEBV){try{await plugin("CapacitorUpdater","current");modo=2}catch(e){}}
+  else if(web>WEBV&&/^[0-9a-f]{64}$/i.test(v.sha256||"")){try{await plugin("CapacitorUpdater","current");modo=2}catch(e){}}
   if(!modo)return;
   const nova=modo===1?apk:web;let visto=0;
   try{visto=parseInt(localStorage.getItem(modo===1?"kalsUpdNo":"kalsUpdWebNo"),10)||0}catch(e){}
@@ -1031,7 +1031,7 @@ $("splitbtn").onclick=()=>{splitView();show("treino")};$("splitback").onclick=()
   if(modo===1){if(typeof v.url==="string"&&/^https:\/\//.test(v.url))$("updgo").href=v.url;$("updgo").hidden=false}
   else{$("updweb").hidden=false;
    $("updweb").onclick=async()=>{const b=$("updweb");b.disabled=true;b.textContent="Baixando…";
-    try{const bd=await plugin("CapacitorUpdater","download",{url:`https://appkals.github.io/kals-${web}.zip`,version:String(web)});
+    try{const bd=await plugin("CapacitorUpdater","download",{url:`https://appkals.github.io/kals-${web}.zip`,version:String(web),checksum:v.sha256.toLowerCase()});
      b.textContent="Aplicando…";await plugin("CapacitorUpdater","set",{id:bd.id})}
     catch(e){b.disabled=false;b.textContent="Tentar de novo";$("updtxt").textContent="Não consegui atualizar agora. Verifique a internet e tente de novo."}}}
   $("updno").onclick=()=>{try{localStorage.setItem(modo===1?"kalsUpdNo":"kalsUpdWebNo",String(nova))}catch(e){}$("updbox").hidden=true};
