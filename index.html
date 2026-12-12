@@ -134,10 +134,10 @@ header button{display:flex;align-items:center;justify-content:center;width:40px;
 .switch input:checked::after{transform:translateX(20px);background:var(--bg)}
 .switch input:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 :root{--bg:#fff;--card:#f5f5f4;--field:#fff;--fg:#0f0f0f;--mut:#65655f;--line:#e2e2df}
-@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#101010;--field:#181818;--fg:#f4f4f2;--mut:#92928d;--line:#262625}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0b0b;--card:#161616;--field:#1f1f1e;--fg:#f4f4f2;--mut:#92928d;--line:#2b2a28}
 }
 :root[data-tema=light]{--bg:#fff;--card:#f5f5f4;--field:#fff;--fg:#0f0f0f;--mut:#65655f;--line:#e2e2df}
-:root[data-tema=dark]{--bg:#000;--card:#101010;--field:#181818;--fg:#f4f4f2;--mut:#92928d;--line:#262625}
+:root[data-tema=dark]{--bg:#0b0b0b;--card:#161616;--field:#1f1f1e;--fg:#f4f4f2;--mut:#92928d;--line:#2b2a28}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 h2{font-size:17px;font-weight:650;letter-spacing:-.015em}
 header h1{font-size:23px;letter-spacing:-.055em}
@@ -222,9 +222,9 @@ input[type=range]{touch-action:pan-y}
 #splitlist .card.now{box-shadow:inset 0 0 0 2px var(--fg)}.tag{display:inline-block;margin:0 0 4px;padding:1px 8px;border-radius:99px;background:var(--fg);color:var(--bg);font-size:11.5px;font-weight:650;letter-spacing:.02em}#restdays button[aria-current=date]{text-decoration:underline;text-underline-offset:3px}
 
 .v-k{display:none}.v-m{display:block}.v-c{display:none}
-header h1 button .v-m{height:22px;width:auto}
+header h1 button .v-m{height:21px;width:auto}
 .v-m{color:#000}@media(prefers-color-scheme:dark){:root:not([data-tema=light]) .v-m{color:#fff}}:root[data-tema=dark] .v-m{color:#fff}:root[data-tema=light] .v-m{color:#000}
-.logo{background:none;color:var(--fg);border-radius:0;width:120px;height:auto;font-size:0;display:block}.logo svg{width:100%;height:auto}
+.logo{background:none;color:var(--fg);border-radius:0;width:132px;height:auto;font-size:0;display:block}.logo svg{width:100%;height:auto}
 header h1 button,header h1 button:hover,header h1 button:active,header h1 button:focus{background:none!important;border-color:transparent!important;box-shadow:none!important;outline:none}
 :root[data-visual=color]{--bg:#fbfaf8;--card:#f3f1ed;--field:#fff;--fg:#1a1816;--mut:#6f6a61;--line:#e5e1d9;--ac:#f97a0c;--on:#2a1200;--fl:#e03a1b;--sun:#f3b200;--lf:#2fbf55;--acx:#c25400;--logo:#1a1816}
 @media(prefers-color-scheme:dark){:root[data-visual=color]:not([data-tema=light]){--bg:#0b0b0b;--card:#161616;--field:#1f1f1e;--fg:#f6f3ed;--mut:#9b978f;--line:#2b2a28;--ac:#ff8a1f;--on:#2a1200;--fl:#ff5a3c;--sun:#ffc531;--lf:#3ddc84;--acx:#ff8a1f;--logo:#ffffff}}
@@ -289,6 +289,7 @@ select{pointer-events:none}
 <body>
 <div id="savewarn" role="alert" hidden>Não consegui salvar neste aparelho. Seus últimos registros podem se perder: gere um backup em Configurações.</div>
 <main>
+<div class="card" id="updbox" role="status" hidden><h2>Nova versão disponível</h2><p class="mut" id="updtxt"></p><button type="button" id="updweb" class="pri wide" hidden>Atualizar</button><a class="linkbtn pri" id="updgo" href="https://github.com/appkals/appkals.github.io/releases/latest" target="_blank" rel="noopener" hidden>Atualizar</a><button type="button" id="updno" class="wide">Agora não</button></div>
 <section id="welcome" hidden>
 <div class="logo" aria-hidden="true"><span class="v-c">k</span><svg class="v-k" viewBox="20 8 905 807" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs><linearGradient id="lfw" gradientUnits="userSpaceOnUse" x1="30" y1="790" x2="760" y2="350"><stop offset="0" stop-color="#1fc148"/><stop offset="1" stop-color="#7bdc35"/></linearGradient><linearGradient id="flw" gradientUnits="userSpaceOnUse" x1="500" y1="380" x2="820" y2="20"><stop offset="0" stop-color="#ff2a0a"/><stop offset=".5" stop-color="#ff8402"/><stop offset="1" stop-color="#ffd604"/></linearGradient></defs><path fill="currentColor" d="M366.7,620.0L485.0,745.7L514.7,770.7L534.0,782.7L544.3,787.3L565.3,793.7L587.0,796.7L808.7,796.7L728.7,716.0L516.0,506.3L408.7,586.0ZM325.3,223.0L187.0,223.0L178.0,224.0L166.3,227.0L153.0,234.0L142.0,244.0L134.3,255.3L128.0,274.3L105.0,396.7L41.7,749.3L106.7,651.7L128.7,621.0L160.7,579.7L187.7,547.7L215.7,517.3L242.7,490.7L276.7,461.3L311.7,289.7L323.7,236.0Z"/><path fill="url(#lfw)" d="M753.7,357.7L744.3,353.0L721.0,345.0L701.7,341.0L675.0,338.0L630.0,338.0L599.3,341.0L574.3,345.0L520.3,358.0L473.7,373.7L422.3,395.7L394.7,409.7L362.7,428.0L322.0,455.0L282.7,485.0L241.3,521.7L208.0,555.7L174.7,594.0L142.7,634.7L108.0,683.3L55.7,760.3L42.0,778.0L27.0,794.7L70.3,794.7L88.0,792.7L108.7,788.7L126.3,783.7L145.3,776.7L180.3,758.7L199.3,746.0L227.0,724.0L326.3,629.0L386.3,577.0L427.3,545.0L585.3,427.0L634.0,396.0L653.0,386.0L679.7,374.0L699.7,367.0L715.0,363.0L732.7,359.7L753.7,358.7Z"/><path fill="url(#flw)" d="M762.3,19.0L768.0,38.3L768.3,50.0L767.0,60.0L763.0,72.7L758.0,83.0L746.0,100.7L731.0,116.3L708.7,133.0L683.7,147.0L645.0,165.0L608.7,184.3L583.0,201.3L559.7,220.3L535.0,246.7L520.3,267.3L512.0,282.0L500.0,309.3L493.0,332.3L490.7,344.7L523.3,330.7L550.3,321.7L583.3,313.7L616.7,308.7L640.0,307.0L681.0,308.7L708.3,313.7L731.0,320.7L754.3,331.7L769.3,341.7L786.0,357.3L798.0,375.3L805.0,396.3L806.0,418.3L802.0,437.7L794.0,455.3L794.7,456.0L818.3,439.7L842.7,418.3L865.3,393.3L882.7,368.7L898.7,337.0L906.3,313.3L910.7,291.0L911.7,261.3L907.7,235.7L898.7,209.7L885.3,186.0L870.0,167.3L871.0,187.0L869.0,202.0L865.0,216.3L855.0,237.3L849.0,246.3L839.0,258.0L830.3,266.0L819.3,273.7L808.3,279.0L800.3,281.0L790.7,281.3L783.3,280.0L776.7,276.0L772.7,271.7L769.7,264.7L769.0,259.3L769.7,251.0L772.0,243.7L778.7,230.7L803.3,197.7L817.7,173.0L822.7,160.7L827.3,144.0L829.3,119.7L828.3,108.7L824.7,93.0L819.7,79.7L810.7,63.3L797.7,46.7L785.7,35.0L771.7,24.3Z"/></svg><svg class="v-m" viewBox="20 8 905 807" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path fill="currentColor" d="M366.7,620.0L485.0,745.7L514.7,770.7L534.0,782.7L544.3,787.3L565.3,793.7L587.0,796.7L808.7,796.7L728.7,716.0L516.0,506.3L408.7,586.0ZM325.3,223.0L187.0,223.0L178.0,224.0L166.3,227.0L153.0,234.0L142.0,244.0L134.3,255.3L128.0,274.3L105.0,396.7L41.7,749.3L106.7,651.7L128.7,621.0L160.7,579.7L187.7,547.7L215.7,517.3L242.7,490.7L276.7,461.3L311.7,289.7L323.7,236.0Z"/><path fill="currentColor" d="M753.7,357.7L744.3,353.0L721.0,345.0L701.7,341.0L675.0,338.0L630.0,338.0L599.3,341.0L574.3,345.0L520.3,358.0L473.7,373.7L422.3,395.7L394.7,409.7L362.7,428.0L322.0,455.0L282.7,485.0L241.3,521.7L208.0,555.7L174.7,594.0L142.7,634.7L108.0,683.3L55.7,760.3L42.0,778.0L27.0,794.7L70.3,794.7L88.0,792.7L108.7,788.7L126.3,783.7L145.3,776.7L180.3,758.7L199.3,746.0L227.0,724.0L326.3,629.0L386.3,577.0L427.3,545.0L585.3,427.0L634.0,396.0L653.0,386.0L679.7,374.0L699.7,367.0L715.0,363.0L732.7,359.7L753.7,358.7Z"/><path fill="currentColor" d="M762.3,19.0L768.0,38.3L768.3,50.0L767.0,60.0L763.0,72.7L758.0,83.0L746.0,100.7L731.0,116.3L708.7,133.0L683.7,147.0L645.0,165.0L608.7,184.3L583.0,201.3L559.7,220.3L535.0,246.7L520.3,267.3L512.0,282.0L500.0,309.3L493.0,332.3L490.7,344.7L523.3,330.7L550.3,321.7L583.3,313.7L616.7,308.7L640.0,307.0L681.0,308.7L708.3,313.7L731.0,320.7L754.3,331.7L769.3,341.7L786.0,357.3L798.0,375.3L805.0,396.3L806.0,418.3L802.0,437.7L794.0,455.3L794.7,456.0L818.3,439.7L842.7,418.3L865.3,393.3L882.7,368.7L898.7,337.0L906.3,313.3L910.7,291.0L911.7,261.3L907.7,235.7L898.7,209.7L885.3,186.0L870.0,167.3L871.0,187.0L869.0,202.0L865.0,216.3L855.0,237.3L849.0,246.3L839.0,258.0L830.3,266.0L819.3,273.7L808.3,279.0L800.3,281.0L790.7,281.3L783.3,280.0L776.7,276.0L772.7,271.7L769.7,264.7L769.0,259.3L769.7,251.0L772.0,243.7L778.7,230.7L803.3,197.7L817.7,173.0L822.7,160.7L827.3,144.0L829.3,119.7L828.3,108.7L824.7,93.0L819.7,79.7L810.7,63.3L797.7,46.7L785.7,35.0L771.7,24.3Z"/></svg></div>
 <h2>Bem-vindo ao kals</h2><p class="mut">Calorias e macros, de forma simples.</p>
@@ -455,6 +456,7 @@ const UNITS=[
 const unitOf=f=>{if(f[5])return f[5];if(f[6])return null;const u=UNITS.find(u=>u[0].test(f[0]));return u?[u[1],u[2]]:null};
 const plural=(n,u)=>n<=1?u:u==="porção"?"porções":u.startsWith("colher")?u.replace("colher","colheres"):u+"s";
 const $=id=>document.getElementById(id);
+const WEBV=19; // versão do conteúdo do app (aumente a cada atualização; igual a "web" no versao.json)
 const MEALS=["Café da manhã","Almoço","Lanche","Jantar"];
 function isApp(){return!!window.Capacitor?.isNativePlatform?.()}
 function plugin(p,m,o={}){return window.Capacitor.nativePromise(p,m,o)}
@@ -1011,6 +1013,29 @@ $("splitbtn").onclick=()=>{splitView();show("treino")};$("splitback").onclick=()
  else if(window.claude)t="Prévia no Claude";
  else t=matchMedia("(display-mode: standalone)").matches?"Site instalado pelo navegador (não é o APK)":"Site no navegador";
  $("verinfo").textContent=t})();
+// ---------- aviso de nova versão (só no app Android; opcional) ----------
+// versao.json (no site): "web" = versão do conteúdo (atualiza dentro do app); "apk" = versão do APK que exige instalar de novo
+(async()=>{if(!isApp())return;
+ try{const i=await plugin("App","getInfo"),build=parseInt(i.build,10)||0;
+  const r=await fetch("https://appkals.github.io/versao.json?t="+Date.now(),{cache:"no-store",signal:AbortSignal.timeout(8000)});
+  if(!r.ok)return;const v=await r.json();
+  const apk=parseInt(v.apk??v.versao,10)||0,web=parseInt(v.web,10)||0;
+  let modo=0;
+  if(apk>build)modo=1;
+  else if(web>WEBV){try{await plugin("CapacitorUpdater","current");modo=2}catch(e){}}
+  if(!modo)return;
+  const nova=modo===1?apk:web;let visto=0;
+  try{visto=parseInt(localStorage.getItem(modo===1?"kalsUpdNo":"kalsUpdWebNo"),10)||0}catch(e){}
+  if(visto>=nova)return;
+  $("updtxt").textContent=(typeof v.notas==="string"&&v.notas?v.notas.slice(0,200):"Há uma atualização do kals.")+" Seus dados continuam salvos.";
+  if(modo===1){if(typeof v.url==="string"&&/^https:\/\//.test(v.url))$("updgo").href=v.url;$("updgo").hidden=false}
+  else{$("updweb").hidden=false;
+   $("updweb").onclick=async()=>{const b=$("updweb");b.disabled=true;b.textContent="Baixando…";
+    try{const bd=await plugin("CapacitorUpdater","download",{url:`https://appkals.github.io/kals-${web}.zip`,version:String(web)});
+     b.textContent="Aplicando…";await plugin("CapacitorUpdater","set",{id:bd.id})}
+    catch(e){b.disabled=false;b.textContent="Tentar de novo";$("updtxt").textContent="Não consegui atualizar agora. Verifique a internet e tente de novo."}}}
+  $("updno").onclick=()=>{try{localStorage.setItem(modo===1?"kalsUpdNo":"kalsUpdWebNo",String(nova))}catch(e){}$("updbox").hidden=true};
+  $("updbox").hidden=false}catch(e){}})();
 // ---------- exportar refeições ----------
 let picked=new Set();
 const expKey=()=>$("expdate").value.split("-").map(Number).join("-");
@@ -1146,7 +1171,7 @@ function run(){if(!user||!remote||busy||halted)return;
  const batch=fb.writeBatch(fb.db);for(const id in docs)batch.set(ref(id),docs[id],{merge:true});
  busy=true;const g=gen;status(navigator.onLine?"Sincronizando…":"Sem conexão. Vou enviar quando a internet voltar.");
  batch.commit().then(()=>{if(g!==gen)return;diff.forEach(k=>{if(k in merged){sync.base[k]=remote[k]=merged[k]}else{delete sync.base[k];delete remote[k]}});keepSync();busy=false;run()})
- .catch(e=>{if(g!==gen)return;busy=false;halted=true;status(`Não consegui salvar na nuvem (${e.code||"erro"}). Os dados continuam neste aparelho.`)})}
+ .catch(e=>{if(g!==gen)return;busy=false;halted=true;status("Não consegui salvar na nuvem. Os dados continuam neste aparelho.")})}
 function cloudChanged(){if(!user)return;halted=false;clearTimeout(timer);timer=setTimeout(run,600)}
 function stop(){gen++;unsub?.();unsub=null;remote=null;busy=false;halted=false;clearTimeout(timer)}
 function account(){$("login").hidden=!!user;$("logout").hidden=!user;$("outconfirm").hidden=$("wipeconfirm").hidden=true;
@@ -1162,7 +1187,7 @@ function start(u){stop();user=u;account();if(!u){status("");return}
   if(snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;const o={};let w=null;
   snap.forEach(d=>{const data=d.data();for(const k in data){if(k==="wiped")w=data[k];else o[k]=data[k]}});remote=o;snapWiped=w;
   try{run()}catch(e){halted=true;status("Não consegui ler os dados da nuvem.")}},
-  e=>status(`Não consegui acessar a nuvem (${e.code||"erro"}).`))}
+  e=>status("Não consegui acessar a nuvem."))}
 async function cloudInit(){const native=isApp();
  const site=location.protocol==="https:"&&["appkals.github.io","kals-73f9e.web.app","kals-73f9e.firebaseapp.com","localhost"].includes(location.hostname);
  if(!native&&!site){canLogin(false);cloudNote("O login funciona no site appkals.github.io.");return}
@@ -1177,8 +1202,8 @@ async function nativeLogin(){let r;
  try{r=await nativeAuth("signInWithGoogle")}catch(e){if(!/no credential/i.test(e.message))throw e;r=await nativeAuth("signInWithGoogle",{useCredentialManager:false})}
  const t=r?.credential?.idToken;if(!t)throw{code:"sem-token"};await fb.signInWithCredential(fb.auth,fb.GoogleAuthProvider.credential(t))}
 $("login").onclick=async()=>{status("");const native=isApp();try{if(native)await nativeLogin();else await fb.signInWithPopup(fb.auth,new fb.GoogleAuthProvider())}catch(e){
- if(native){status(/cancel/i.test(e.message||"")?"Login cancelado.":`Não consegui entrar (${e.message||e.code||"erro"}).`);return}
- status({"auth/popup-blocked":"O navegador bloqueou a janela do Google. Libere pop-ups para este site e toque de novo.","auth/popup-closed-by-user":"A janela do Google foi fechada antes de concluir.","auth/cancelled-popup-request":"","auth/unauthorized-domain":"Este endereço não está autorizado no Firebase.","auth/network-request-failed":"Sem conexão. Tente novamente."}[e.code]??`Não consegui entrar (${e.code||"erro"}).`)}};
+ if(native){status(/cancel/i.test(e.message||"")?"Login cancelado.":"Não consegui entrar. Tente novamente.");return}
+ status({"auth/popup-blocked":"O navegador bloqueou a janela do Google. Libere pop-ups para este site e toque de novo.","auth/popup-closed-by-user":"A janela do Google foi fechada antes de concluir.","auth/cancelled-popup-request":"","auth/unauthorized-domain":"O login não está disponível neste endereço.","auth/network-request-failed":"Sem conexão. Tente novamente."}[e.code]??"Não consegui entrar. Tente novamente.")}};
 // zera o aparelho e volta para a tela de boas-vindas
 function resetLocal(){try{["prato","kals-sync","prato-antes-login","prato-conta-anterior",SEEN].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()}
 async function signOutAll(){if(isApp())await nativeAuth("signOut").catch(()=>{});await fb.signOut(fb.auth)}
@@ -1226,6 +1251,8 @@ window.__kalsBack=()=>{try{return backStep()}catch(e){return false}};
 if(!isApp())try{history.replaceState({k:0},"");
  addEventListener("click",()=>{if(history.state?.k!==1)history.pushState({k:1},"")},true);
  addEventListener("popstate",()=>{if(backStep()){if(history.state?.k!==1)history.pushState({k:1},"")}else history.back()})}catch(e){}
+// confirma ao atualizador que esta versão abriu bem (sem isso o app volta para a versão anterior)
+if(isApp())plugin("CapacitorUpdater","notifyAppReady").catch(()=>{});
 </script>
 </body>
 </html>
