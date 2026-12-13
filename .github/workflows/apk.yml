@@ -1,6 +1,8 @@
 name: Gerar APK
-# Gera o APK e publica a release sozinho quando o número "apk" do versao.json for novo.
-# Se só o conteúdo mudou (número "web"), a ação termina sem gerar APK.
+# Lê o versao.json e publica sozinho a release no GitHub:
+#  - "apk" novo  -> gera o APK e cria a release v1.<apk> (ex.: v1.23)
+#  - "nome" novo (ex.: 1.22.1) -> cria a release v1.22.1 com o mesmo APK anexado (atualização só de conteúdo)
+#  - nada novo -> termina sem fazer nada
 on:
   workflow_dispatch:
   push:
@@ -13,15 +15,31 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Ver se há APK novo
+      - name: Ler e decidir
         run: |
-          N=$(python3 -c "import json;print(json.load(open('versao.json'))['apk'])")
+          eval "$(python3 -c "
+          import json
+          v=json.load(open('versao.json'))
+          n=int(v['apk'])
+          print('N=%d' % n)
+          print('NOME=%s' % v.get('nome','1.%d' % n))
+          ")"
           echo "KALS_VERSAO=$N" >> "$GITHUB_ENV"
-          if git ls-remote --exit-code --tags origin "refs/tags/v1.$N" >/dev/null 2>&1; then
-            echo "A versão v1.$N já existe: nada a gerar (mudança só de conteúdo)."
+          echo "KALS_NOME=$NOME" >> "$GITHUB_ENV"
+          case "$NOME" in "1.$N"|"1.$N."*) ;; *) echo "::error::O 'nome' ($NOME) precisa ser 1.$N ou começar com 1.$N."; exit 1;; esac
+          tem() { git ls-remote --exit-code --tags origin "refs/tags/$1" >/dev/null 2>&1; }
+          if tem "v1.$N"; then
+            echo "APK 1.$N já existe."
             echo "PULAR=1" >> "$GITHUB_ENV"
+            if [ "$NOME" != "1.$N" ] && ! tem "v$NOME"; then
+              echo "Release nova de conteúdo: $NOME"
+              echo "SO_RELEASE=1" >> "$GITHUB_ENV"
+            else
+              echo "Nada novo para publicar."
+            fi
           else
-            echo "Gerando o APK da versão 1.$N"
+            [ "$NOME" = "1.$N" ] || { echo "::error::Para um APK novo o 'nome' deve ser exatamente 1.$N."; exit 1; }
+            echo "Gerando o APK 1.$N"
           fi
       - uses: actions/setup-node@v4
         if: env.PULAR != '1'
@@ -63,10 +81,18 @@ jobs:
         with:
           name: kals-apk
           path: kals.apk
-      - name: Publicar release
+      - name: Publicar release do APK
         if: env.PULAR != '1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 -c "import json;print(json.load(open('versao.json')).get('notas',''))" > notas.txt
-          gh release create "v1.$KALS_VERSAO" kals.apk --title "Kals 1.$KALS_VERSAO" --notes-file notas.txt --target "$GITHUB_SHA" --latest
+          gh release create "v$KALS_NOME" kals.apk --title "Kals $KALS_NOME" --notes-file notas.txt --target "$GITHUB_SHA" --latest
+      - name: Publicar release de conteúdo
+        if: env.SO_RELEASE == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "v1.$KALS_VERSAO" -p kals.apk
+          python3 -c "import json;print(json.load(open('versao.json')).get('notas',''))" > notas.txt
+          gh release create "v$KALS_NOME" kals.apk --title "Kals $KALS_NOME" --notes-file notas.txt --target "$GITHUB_SHA" --latest
