@@ -1,7 +1,8 @@
 {
-  "web": 22,
+  "web": 23,
   "apk": 22,
-  "sha256": "03660488a504aba795dbbe50146e8e1f12332db57e4fd21901fa4d7a60cf6f89",
-  "notas": "O app agora mostra a versão no rodapé e confirma quando é atualizado.",
-  "url": "https://github.com/appkals/appkals.github.io/releases/latest"
+  "nome": "1.22.1",
+  "sha256": "fbeb4f400c890ab73649747c77de386f04ad56fc34482cf6778749f2ab69ffbe",
+  "notas": "Aviso de atualização concluída e a versão no rodapé do Perfil.",
+  "url": "https://github.com/appkals/appkals.github.io/releases/download/v1.22/kals.apk"
 }

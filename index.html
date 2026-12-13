@@ -284,10 +284,16 @@ select{pointer-events:none}
 @keyframes kdds{from{transform:translateY(28px);opacity:.6}}
 @media(prefers-reduced-motion:reduce){.kdd-bg,.kdd-sheet{animation:none}}
 
+#toast{position:fixed;left:50%;width:max-content;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,16px);z-index:50;display:flex;align-items:center;gap:12px;max-width:min(92vw,420px);padding:12px 20px 12px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.35);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast svg{flex:none;width:30px;height:30px}
+#toast b{display:block;font-size:15px;line-height:1.25}
+#toast small{display:block;color:var(--mut);font-size:12px;line-height:1.3}
 </style>
 <script>try{var s=JSON.parse(localStorage.getItem("prato")||"{}");if(!(s.settings&&s.settings.visual==="clean"))document.documentElement.dataset.visual="color"}catch(e){}</script></head>
 <body>
 <div id="savewarn" role="alert" hidden>Não consegui salvar neste aparelho. Seus últimos registros podem se perder: gere um backup em Configurações.</div>
+<div id="toast" role="status" aria-live="polite"></div>
 <main>
 <div class="card" id="updbox" role="status" hidden><h2 id="updtitle">Nova versão disponível</h2><p class="mut" id="updtxt"></p><button type="button" id="updweb" class="pri wide" hidden>Atualizar</button><a class="linkbtn pri" id="updgo" href="https://github.com/appkals/appkals.github.io/releases/latest" target="_blank" rel="noopener" hidden>Atualizar</a><button type="button" id="updno" class="wide">Agora não</button></div>
 <section id="welcome" hidden>
@@ -323,7 +329,6 @@ select{pointer-events:none}
 <button type="button" id="newmeal" class="wide" style="margin:0 0 12px">+ Mais uma refeição</button>
 <div id="mealform" class="card" hidden><strong>Qual refeição repetir?</strong><div id="mealopts"></div><button type="button" id="mealcancel" class="wide">Cancelar</button></div>
 <p class="mut c">Este app não substitui um nutricionista.</p>
-<p class="mut c" id="verinfo"></p>
 </div>
 
 <section id="cal" class="card" hidden>
@@ -457,7 +462,8 @@ const UNITS=[
 const unitOf=f=>{if(f[5])return f[5];if(f[6])return null;const u=UNITS.find(u=>u[0].test(f[0]));return u?[u[1],u[2]]:null};
 const plural=(n,u)=>n<=1?u:u==="porção"?"porções":u.startsWith("colher")?u.replace("colher","colheres"):u+"s";
 const $=id=>document.getElementById(id);
-const WEBV=22; // versão do conteúdo do app (aumente a cada atualização; igual a "web" no versao.json)
+const WEBV=23; // contador interno do conteúdo (aumenta a cada atualização)
+const VERSAO_TXT="1.22.1"; // nome mostrado ao usuário (igual ao da release no GitHub) // versão do conteúdo do app (aumente a cada atualização; igual a "web" no versao.json)
 const MEALS=["Café da manhã","Almoço","Lanche","Jantar"];
 function isApp(){return!!window.Capacitor?.isNativePlatform?.()}
 function plugin(p,m,o={}){return window.Capacitor.nativePromise(p,m,o)}
@@ -1008,18 +1014,21 @@ function dayTick(){const k=key(new Date());if(k===lastDay)return;lastDay=k;
  if(!$("treino").hidden&&$("splitform").hidden&&$("weekform").hidden&&!swapping&&!$("spbox"))splitView()}
 setInterval(dayTick,30000);addEventListener("focus",dayTick);document.addEventListener("visibilitychange",()=>{if(!document.hidden)dayTick()});
 $("splitbtn").onclick=()=>{splitView();show("treino")};$("splitback").onclick=()=>$("cfgbtn").onclick();
-// ---------- versão (ajuda a distinguir o app do atalho do site) ----------
-(async()=>{let t;
- if(isApp()){t="App Android (APK)";try{const i=await plugin("App","getInfo");t+=` · versão ${i.version} · ${i.id}`}catch(e){}}
- else if(window.claude)t="Prévia no Claude";
- else t=matchMedia("(display-mode: standalone)").matches?"Site instalado pelo navegador (não é o APK)":"Site no navegador";
+// ---------- versão (aparece no rodapé do Perfil) ----------
+(async()=>{let t="Kals "+VERSAO_TXT+" · ";
+ if(isApp()){t+="App Android";try{const i=await plugin("App","getInfo");t+=` (APK ${i.version})`}catch(e){}}
+ else if(window.claude)t+="Prévia no Claude";
+ else t+=matchMedia("(display-mode: standalone)").matches?"Site instalado pelo navegador (não é o APK)":"Site no navegador";
  $("verinfo").textContent=t})();
-// ---------- versão e confirmação de atualização ----------
-$("verinfo").textContent="Conteúdo "+WEBV;
-if(isApp())plugin("App","getInfo").then(i=>{$("verinfo").textContent="Kals "+i.version+" · conteúdo "+WEBV}).catch(()=>{});
+// ---------- aviso rápido (some sozinho) ----------
+const CHECK_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--lf)"/><path d="M7 12.5l3.3 3.3L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function toast(titulo,sub){const t=$("toast");t.replaceChildren();t.insertAdjacentHTML("afterbegin",CHECK_SVG);
+ const d=document.createElement("div"),b=document.createElement("b"),m=document.createElement("small");b.textContent=titulo;m.textContent=sub;d.append(b,m);t.append(d);
+ t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),4500);t.onclick=()=>t.classList.remove("on")}
+// depois de uma atualização (do app ou do conteúdo), confirma uma vez
 try{let visto=parseInt(localStorage.getItem("kalsWebv"),10)||0;if(!visto&&localStorage.length>0)visto=WEBV-1;
  localStorage.setItem("kalsWebv",String(WEBV));
- if(isApp()&&visto&&visto<WEBV){$("updtitle").textContent="App atualizado";$("updtxt").textContent="Agora você está na versão de conteúdo "+WEBV+". Tudo certo!";$("updno").textContent="Ok";$("updno").onclick=()=>{$("updbox").hidden=true};$("updbox").hidden=false}}catch(e){}
+ if(isApp()&&visto&&visto<WEBV)setTimeout(()=>toast("Atualização concluída","Você está no Kals "+VERSAO_TXT),700)}catch(e){}
 // ---------- aviso de nova versão (só no app Android; opcional) ----------
 // versao.json (no site): "web" = versão do conteúdo (atualiza dentro do app); "apk" = versão do APK que exige instalar de novo
 (async()=>{if(!isApp())return;
@@ -1034,9 +1043,9 @@ try{let visto=parseInt(localStorage.getItem("kalsWebv"),10)||0;if(!visto&&localS
   const nova=modo===1?apk:web;let visto=0;
   try{visto=parseInt(localStorage.getItem(modo===1?"kalsUpdNo":"kalsUpdWebNo"),10)||0}catch(e){}
   if(visto>=nova)return;
-  $("updtitle").textContent="Nova versão disponível";$("updno").textContent="Agora não";
+  {const n=typeof v.nome==="string"&&/^[0-9.]{1,12}$/.test(v.nome)?v.nome:"";$("updtitle").textContent="Nova versão disponível"+(n?" · "+n:"")}
   $("updtxt").textContent=(typeof v.notas==="string"&&v.notas?v.notas.slice(0,200):"Há uma atualização do kals.")+" Seus dados continuam salvos.";
-  if(modo===1){if(typeof v.url==="string"&&/^https:\/\//.test(v.url))$("updgo").href=v.url;$("updgo").hidden=false}
+  if(modo===1){$("updgo").href=typeof v.url==="string"&&/^https:\/\//.test(v.url)?v.url:`https://github.com/appkals/appkals.github.io/releases/download/v1.${apk}/kals.apk`;$("updgo").hidden=false}
   else{$("updweb").hidden=false;
    $("updweb").onclick=async()=>{const b=$("updweb");b.disabled=true;b.textContent="Baixando…";
     try{const bd=await plugin("CapacitorUpdater","download",{url:`https://appkals.github.io/kals-${web}.zip`,version:String(web),checksum:v.sha256.toLowerCase()});
