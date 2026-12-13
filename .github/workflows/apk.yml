@@ -96,3 +96,17 @@ jobs:
           gh release download "v1.$KALS_VERSAO" -p kals.apk
           python3 -c "import json;print(json.load(open('versao.json')).get('notas',''))" > notas.txt
           gh release create "v$KALS_NOME" kals.apk --title "Kals $KALS_NOME" --notes-file notas.txt --target "$GITHUB_SHA" --latest
+      - name: Limpar pacotes de atualização antigos
+        run: |
+          ATUAL=$(python3 -c "import json;print(json.load(open('versao.json'))['web'])")
+          for f in kals-[0-9]*.zip; do
+            [ -e "$f" ] || continue
+            n=${f#kals-}; n=${n%.zip}
+            if [ "$n" -lt "$((ATUAL-1))" ]; then git rm -q "$f"; echo "Apagado: $f"; fi
+          done
+          git diff --cached --quiet && { echo "Nada para limpar."; exit 0; }
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git commit -q -m "Limpar pacotes de atualização antigos [skip ci]"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
