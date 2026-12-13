@@ -462,8 +462,8 @@ const UNITS=[
 const unitOf=f=>{if(f[5])return f[5];if(f[6])return null;const u=UNITS.find(u=>u[0].test(f[0]));return u?[u[1],u[2]]:null};
 const plural=(n,u)=>n<=1?u:u==="porção"?"porções":u.startsWith("colher")?u.replace("colher","colheres"):u+"s";
 const $=id=>document.getElementById(id);
-const WEBV=23; // contador interno do conteúdo (aumenta a cada atualização)
-const VERSAO_TXT="1.22.1"; // nome mostrado ao usuário (igual ao da release no GitHub) // versão do conteúdo do app (aumente a cada atualização; igual a "web" no versao.json)
+const WEBV=24; // contador interno do conteúdo (aumenta a cada atualização)
+const VERSAO_TXT="1.23"; // nome mostrado ao usuário (igual ao da release no GitHub) // versão do conteúdo do app (aumente a cada atualização; igual a "web" no versao.json)
 const MEALS=["Café da manhã","Almoço","Lanche","Jantar"];
 function isApp(){return!!window.Capacitor?.isNativePlatform?.()}
 function plugin(p,m,o={}){return window.Capacitor.nativePromise(p,m,o)}

@@ -1,8 +1,7 @@
 {
-  "web": 23,
-  "apk": 22,
-  "nome": "1.22.1",
-  "sha256": "fbeb4f400c890ab73649747c77de386f04ad56fc34482cf6778749f2ab69ffbe",
-  "notas": "Aviso de atualização concluída e a versão no rodapé do Perfil.",
-  "url": "https://github.com/appkals/appkals.github.io/releases/download/v1.22/kals.apk"
+  "web": 24,
+  "apk": 23,
+  "nome": "1.23",
+  "notas": "APK mais leve (de 29 MB para cerca de 17 MB) e mais seguro. Instale por cima, seus dados continuam.",
+  "url": "https://github.com/appkals/appkals.github.io/releases/download/v1.23/kals.apk"
 }
