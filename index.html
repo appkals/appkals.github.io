@@ -462,8 +462,8 @@ const UNITS=[
 const unitOf=f=>{if(f[5])return f[5];if(f[6])return null;const u=UNITS.find(u=>u[0].test(f[0]));return u?[u[1],u[2]]:null};
 const plural=(n,u)=>n<=1?u:u==="porção"?"porções":u.startsWith("colher")?u.replace("colher","colheres"):u+"s";
 const $=id=>document.getElementById(id);
-const WEBV=24; // contador interno do conteúdo (aumenta a cada atualização)
-const VERSAO_TXT="1.23"; // nome mostrado ao usuário (igual ao da release no GitHub) // versão do conteúdo do app (aumente a cada atualização; igual a "web" no versao.json)
+const WEBV=25; // contador interno do conteúdo (aumenta a cada atualização)
+const VERSAO_TXT="1.24"; // nome mostrado ao usuário (igual ao da release no GitHub) // versão do conteúdo do app (aumente a cada atualização; igual a "web" no versao.json)
 const MEALS=["Café da manhã","Almoço","Lanche","Jantar"];
 function isApp(){return!!window.Capacitor?.isNativePlatform?.()}
 function plugin(p,m,o={}){return window.Capacitor.nativePromise(p,m,o)}
@@ -1045,7 +1045,21 @@ try{let visto=parseInt(localStorage.getItem("kalsWebv"),10)||0;if(!visto&&localS
   if(visto>=nova)return;
   {const n=typeof v.nome==="string"&&/^[0-9.]{1,12}$/.test(v.nome)?v.nome:"";$("updtitle").textContent="Nova versão disponível"+(n?" · "+n:"")}
   $("updtxt").textContent=(typeof v.notas==="string"&&v.notas?v.notas.slice(0,200):"Há uma atualização do kals.")+" Seus dados continuam salvos.";
-  if(modo===1){$("updgo").href=typeof v.url==="string"&&/^https:\/\//.test(v.url)?v.url:`https://github.com/appkals/appkals.github.io/releases/download/v1.${apk}/kals.apk`;$("updgo").hidden=false}
+  if(modo===1){const apkUrl=typeof v.url==="string"&&/^https:\/\//.test(v.url)?v.url:`https://github.com/appkals/appkals.github.io/releases/download/v1.${apk}/kals.apk`;
+   let inst=false;try{await plugin("KalsInstaller","canInstall");inst=true}catch(e){}
+   if(!inst){$("updgo").href=apkUrl;$("updgo").hidden=false}
+   else{const b=$("updweb");b.hidden=false;
+    b.onclick=async()=>{b.disabled=true;
+     try{const c=await plugin("KalsInstaller","canInstall");
+      if(!c.ok){$("updtxt").textContent="Para instalar por aqui, o Android pede uma permissão única. Toque em \u201CPermitir\u201D na tela que vai abrir, volte ao Kals e toque em Atualizar de novo.";
+       b.disabled=false;b.textContent="Atualizar";await plugin("KalsInstaller","openSettings");return}
+      b.textContent="Baixando… 0%";await plugin("KalsInstaller","install",{url:apkUrl});
+      for(let k=0;k<600;k++){await new Promise(z=>setTimeout(z,500));const s=await plugin("KalsInstaller","status");
+       if(s.state==="error")throw 0;
+       if(s.state==="downloading")b.textContent="Baixando… "+s.pct+"%";
+       else{b.textContent="Abrindo instalador…";$("updtxt").textContent="Toque em \u201CAtualizar\u201D na tela do Android para concluir. Seus dados continuam salvos.";setTimeout(()=>{b.disabled=false;b.textContent="Atualizar"},4000);return}}
+      throw 0}
+     catch(e){b.disabled=false;b.textContent="Tentar de novo";$("updtxt").textContent="Não consegui baixar agora. Verifique a internet e tente de novo."}}}}
   else{$("updweb").hidden=false;
    $("updweb").onclick=async()=>{const b=$("updweb");b.disabled=true;b.textContent="Baixando…";
     try{const bd=await plugin("CapacitorUpdater","download",{url:`https://appkals.github.io/kals-${web}.zip`,version:String(web),checksum:v.sha256.toLowerCase()});

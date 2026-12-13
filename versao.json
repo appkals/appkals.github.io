@@ -1,7 +1,7 @@
 {
-  "web": 24,
-  "apk": 23,
-  "nome": "1.23",
-  "notas": "APK mais leve (de 29 MB para cerca de 17 MB) e mais seguro. Instale por cima, seus dados continuam.",
-  "url": "https://github.com/appkals/appkals.github.io/releases/download/v1.23/kals.apk"
+  "web": 25,
+  "apk": 24,
+  "nome": "1.24",
+  "notas": "Agora o app atualiza sozinho: toque em Atualizar e instale sem sair do Kals.",
+  "url": "https://github.com/appkals/appkals.github.io/releases/download/v1.24/kals.apk"
 }
