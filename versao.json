@@ -1,7 +1,8 @@
 {
-  "web": 25,
+  "web": 26,
   "apk": 24,
-  "nome": "1.24",
-  "notas": "Agora o app atualiza sozinho: toque em Atualizar e instale sem sair do Kals.",
+  "nome": "1.24.1",
+  "sha256": "fbe843f1c26d905c99ce859c1c5166951fb1596354737cc6cbd98d6abc199b52",
+  "notas": "Novo visual: fundo Grafite, mais suave e confortável. Atualiza sem reinstalar.",
   "url": "https://github.com/appkals/appkals.github.io/releases/download/v1.24/kals.apk"
 }
