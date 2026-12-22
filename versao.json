@@ -1,8 +1,8 @@
 {
-  "web": 26,
-  "apk": 24,
-  "nome": "1.24.1",
-  "sha256": "fbe843f1c26d905c99ce859c1c5166951fb1596354737cc6cbd98d6abc199b52",
-  "notas": "Novo visual: fundo Grafite, mais suave e confortável. Atualiza sem reinstalar.",
-  "url": "https://github.com/appkals/appkals.github.io/releases/download/v1.24/kals.apk"
+  "web": 27,
+  "apk": 25,
+  "nome": "1.25",
+  "sha256": "61a24fa32ef20c81af202f1c849f2ef22bcf215a09e3cc3a0db9b872553c28c9",
+  "notas": "Visual refinado: abertura animada com chama, ícones novos, boas-vindas nova e cores com mais contraste. Seus dados continuam.",
+  "url": "https://github.com/appkals/appkals.github.io/releases/download/v1.25/kals.apk"
 }
