@@ -1,8 +1,8 @@
 {
-  "web": 27,
-  "apk": 25,
-  "nome": "1.25",
-  "sha256": "61a24fa32ef20c81af202f1c849f2ef22bcf215a09e3cc3a0db9b872553c28c9",
-  "notas": "Visual refinado: abertura animada com chama, ícones novos, boas-vindas nova e cores com mais contraste. Seus dados continuam.",
-  "url": "https://github.com/appkals/appkals.github.io/releases/download/v1.25/kals.apk"
+  "web": 28,
+  "apk": 26,
+  "nome": "1.26",
+  "sha256": "3af7df184afb4919bb8a0b86140e51db19d4f68b367adf6b437b9bfa4189d2ba",
+  "notas": "Abertura animada mais fluida, sem a imagem parada antes e sem piscar. Seus dados continuam.",
+  "url": "https://github.com/appkals/appkals.github.io/releases/download/v1.26/kals.apk"
 }
