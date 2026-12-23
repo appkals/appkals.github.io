@@ -1,8 +1,8 @@
 {
-  "web": 28,
-  "apk": 26,
-  "nome": "1.26",
-  "sha256": "3af7df184afb4919bb8a0b86140e51db19d4f68b367adf6b437b9bfa4189d2ba",
-  "notas": "Abertura animada mais fluida, sem a imagem parada antes e sem piscar. Seus dados continuam.",
-  "url": "https://github.com/appkals/appkals.github.io/releases/download/v1.26/kals.apk"
+  "web": 29,
+  "apk": 27,
+  "nome": "1.27",
+  "sha256": "ce293eab8f276c7a64835d2b23c2bfdf55311b706132263817de000b56d1afb5",
+  "notas": "Fundo com dois sóis em degradê suave, ícones e abertura renovados. Seus dados continuam.",
+  "url": "https://github.com/appkals/appkals.github.io/releases/download/v1.27/kals.apk"
 }
