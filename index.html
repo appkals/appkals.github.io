@@ -503,8 +503,8 @@ const UNITS=[
 const unitOf=f=>{if(f[5])return f[5];if(f[6])return null;const u=UNITS.find(u=>u[0].test(f[0]));return u?[u[1],u[2]]:null};
 const plural=(n,u)=>n<=1?u:u==="porção"?"porções":u.startsWith("colher")?u.replace("colher","colheres"):u+"s";
 const $=id=>document.getElementById(id);
-const WEBV=29; // contador interno do conteúdo (aumenta a cada atualização)
-const VERSAO_TXT="1.27"; // nome mostrado ao usuário (igual ao da release no GitHub) // versão do conteúdo do app (aumente a cada atualização; igual a "web" no versao.json)
+const WEBV=30; // contador interno do conteúdo (aumenta a cada atualização)
+const VERSAO_TXT="1.28"; // nome mostrado ao usuário (igual ao da release no GitHub) // versão do conteúdo do app (aumente a cada atualização; igual a "web" no versao.json)
 const MEALS=["Café da manhã","Almoço","Lanche","Jantar"];
 function isApp(){return!!window.Capacitor?.isNativePlatform?.()}
 function plugin(p,m,o={}){return window.Capacitor.nativePromise(p,m,o)}
@@ -1100,7 +1100,7 @@ try{let visto=parseInt(localStorage.getItem("kalsWebv"),10)||0;if(!visto&&localS
       for(let k=0;k<600;k++){await new Promise(z=>setTimeout(z,500));const s=await plugin("KalsInstaller","status");
        if(s.state==="error")throw 0;
        if(s.state==="downloading")b.textContent="Baixando… "+s.pct+"%";
-       else{b.textContent="Abrindo instalador…";$("updtxt").textContent="Toque em \u201CAtualizar\u201D na tela do Android para concluir. Seus dados continuam salvos.";setTimeout(()=>{b.disabled=false;b.textContent="Atualizar"},4000);return}}
+       else{b.textContent="Instalando…";$("updtxt").textContent="Instalando a atualização. O Kals fecha sozinho: é só abrir de novo. Se o Android pedir confirmação (só na primeira vez), toque em \u201CAtualizar\u201D. Seus dados continuam salvos.";setTimeout(()=>{b.disabled=false;b.textContent="Atualizar"},4000);return}}
       throw 0}
      catch(e){b.disabled=false;b.textContent="Tentar de novo";$("updtxt").textContent="Não consegui baixar agora. Verifique a internet e tente de novo."}}}}
   else{$("updweb").hidden=false;
